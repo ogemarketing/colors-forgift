@@ -1,0 +1,23 @@
+// Contact + social details preserved from the previous Colors website.
+import logo from "@/assets/logo.png.asset.json";
+import butterfly from "@/assets/butterfly.jpg.asset.json";
+import founder from "@/assets/founder.jpeg.asset.json";
+
+export const site = {
+  whatsappNumber: "201515953893",
+  whatsappDisplay: "01515953893",
+  email: "hello@colors.studio",
+  instagram: "https://www.instagram.com/ccol.orss/",
+  facebook: "https://www.facebook.com/groups/472065903985715/?ref=share_group_link",
+  tiktok: "https://www.tiktok.com/@colors9669?_t=ZS-8rgqBPLdjNA&_r=1",
+  // Live product sync sheet carried over from the old site (publish-to-web CSV).
+  sheetCsvUrl:
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vSmYxvx4a3rHiTOZjpon1uIxe8d7MdojSgE0RNY1z_4pM5E3E5gmoXk1zfv8Y2EsJFbhP2UzxnnOdyK/pub?gid=0&single=true&output=csv",
+  logoUrl: logo.url,
+  butterflyUrl: butterfly.url,
+  founderUrl: founder.url,
+};
+
+export function waLink(message: string) {
+  return `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
