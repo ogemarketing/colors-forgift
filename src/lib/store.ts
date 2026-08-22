@@ -50,7 +50,7 @@ export function useCatalog(): Product[] {
   return list;
 }
 
-export type CartLine = { id: string; qty: number; note?: string };
+export type CartLine = { id: string; qty: number; note?: string | undefined };
 
 export function useCart() {
   const [lines, setLines] = useState<CartLine[]>([]);
