@@ -1,0 +1,149 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useState } from "react";
+import { Heart, MessageCircle, Sparkles, Hand } from "lucide-react";
+import { toast } from "sonner";
+import { useLang, label } from "@/lib/i18n";
+import { useCart, useCatalog, useWishlist } from "@/lib/store";
+import { products } from "@/data/products";
+import { waLink } from "@/data/site";
+import { ProductCard } from "@/components/ProductCard";
+
+export const Route = createFileRoute("/product/$id")({
+  loader: ({ params }) => {
+    const p = products.find((x) => x.id === params.id);
+    return { seed: p ?? null };
+  },
+  head: ({ loaderData }) => {
+    const p = loaderData?.seed;
+    if (!p) {
+      return { meta: [{ title: "Piece unavailable — Colors" }, { name: "robots", content: "noindex" }] };
+    }
+    return {
+      meta: [
+        { title: `${p.name} — Colors Handmade` },
+        { name: "description", content: p.desc.slice(0, 155) },
+        { property: "og:title", content: `${p.name} — Colors Handmade` },
+        { property: "og:description", content: p.desc.slice(0, 155) },
+      ],
+    };
+  },
+  component: ProductPage,
+});
+
+function ProductPage() {
+  const { id } = Route.useParams();
+  const { t, lang } = useLang();
+  const catalog = useCatalog();
+  const cart = useCart();
+  const wish = useWishlist();
+  const [note, setNote] = useState("");
+  const [qty, setQty] = useState(1);
+  const ar = lang === "ar";
+
+  const p = catalog.find((x) => x.id === id);
+  if (!p) throw notFound();
+
+  const related = catalog.filter((x) => x.id !== p.id && x.cat === p.cat).slice(0, 3);
+  const name = ar ? p.nameAr : p.name;
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <div className="grid gap-10 lg:grid-cols-2">
+        <div className="overflow-hidden rounded-[2rem] border-2 border-ink bg-yellow/20">
+          <img src={p.images[0]} alt={name} className="h-full w-full object-cover" />
+        </div>
+
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange">{label("category", p.cat, lang)}</p>
+          <h1 className="mt-2 display-huge text-4xl sm:text-5xl">{name}</h1>
+          <p className="mt-4 text-lg text-ink-soft">{ar ? p.descAr : p.desc}</p>
+          <p className="mt-6 font-display text-3xl">
+            {p.price} <span className="text-lg text-ink-soft">{t("p.egp")}</span>
+          </p>
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            {[...p.recipients.map((r) => label("recipient", r, lang)), ...p.vibes.map((v) => label("vibe", v, lang)), ...p.occasions.map((o) => label("occasion", o, lang))].map(
+              (tag) => (
+                <span key={tag} className="rounded-full border border-ink/15 px-3 py-1 text-xs font-semibold text-ink-soft">
+                  {tag}
+                </span>
+              ),
+            )}
+          </div>
+
+          {p.personalizable && (
+            <div className="mt-6 rounded-3xl border-2 border-ink/10 bg-lime/20 p-5">
+              <h2 className="inline-flex items-center gap-2 font-display text-lg">
+                <Sparkles className="h-4 w-4" /> {t("p.personalizable")}
+              </h2>
+              <p className="mt-1 text-sm text-ink-soft">{ar ? p.personalizationNoteAr : p.personalizationNote}</p>
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                rows={3}
+                placeholder={ar ? "اكتب الاسم أو التفاصيل هنا..." : "Write the name or details here..."}
+                className="mt-3 w-full rounded-2xl border-2 border-ink/15 bg-card p-3 text-sm outline-none focus:border-ink"
+              />
+            </div>
+          )}
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="flex items-center rounded-full border-2 border-ink">
+              <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="px-4 py-2 text-lg" aria-label="minus">−</button>
+              <span className="w-8 text-center font-bold">{qty}</span>
+              <button onClick={() => setQty((q) => q + 1)} className="px-4 py-2 text-lg" aria-label="plus">+</button>
+            </div>
+            <button
+              onClick={() => {
+                cart.add(p.id, qty, note || undefined);
+                toast.success(t("p.added"));
+              }}
+              className="rounded-full bg-ink px-7 py-3 font-bold text-cream transition-transform hover:-translate-y-0.5"
+            >
+              {t("p.addToCart")}
+            </button>
+            <button
+              onClick={() => wish.toggle(p.id)}
+              className={`inline-flex items-center gap-2 rounded-full border-2 border-ink px-5 py-3 font-bold ${
+                wish.has(p.id) ? "bg-pink text-white" : ""
+              }`}
+            >
+              <Heart className={`h-4 w-4 ${wish.has(p.id) ? "fill-current" : ""}`} />
+              {wish.has(p.id) ? t("p.saved") : t("p.wishlist")}
+            </button>
+            <a
+              href={waLink(
+                ar
+                  ? `أهلاً! مهتم بـ ${p.nameAr} (${p.price} جنيه)`
+                  : `Hi Colors! I'm interested in ${p.name} (${p.price} EGP)`,
+              )}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-lime px-5 py-3 font-bold text-ink"
+            >
+              <MessageCircle className="h-4 w-4" /> {t("p.ask")}
+            </a>
+          </div>
+
+          <p className="mt-6 inline-flex items-center gap-2 text-sm text-ink-soft">
+            <Hand className="h-4 w-4" /> {t("p.made")}
+          </p>
+        </div>
+      </div>
+
+      {related.length > 0 && (
+        <section className="mt-20">
+          <h2 className="display-huge text-3xl">{t("p.related")}</h2>
+          <div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-3">
+            {related.map((r, i) => (
+              <ProductCard key={r.id} product={r} index={i} />
+            ))}
+          </div>
+          <Link to="/shop" className="mt-8 inline-block rounded-full border-2 border-ink px-6 py-3 font-bold hover:bg-ink hover:text-cream">
+            {t("shop.title")}
+          </Link>
+        </section>
+      )}
+    </div>
+  );
+}
