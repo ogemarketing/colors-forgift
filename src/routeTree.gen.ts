@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CustomRouteImport } from './routes/custom'
 import { Route as GiftFinderRouteImport } from './routes/gift-finder'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as Under200RouteImport } from './routes/under-200'
@@ -18,6 +19,11 @@ import { Route as ProductIdRouteImport } from './routes/product.$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CustomRoute = CustomRouteImport.update({
+  id: '/custom',
+  path: '/custom',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GiftFinderRoute = GiftFinderRouteImport.update({
@@ -43,6 +49,7 @@ const ProductIdRoute = ProductIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/custom': typeof CustomRoute
   '/gift-finder': typeof GiftFinderRoute
   '/shop': typeof ShopRoute
   '/under-200': typeof Under200Route
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/custom': typeof CustomRoute
   '/gift-finder': typeof GiftFinderRoute
   '/shop': typeof ShopRoute
   '/under-200': typeof Under200Route
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/custom': typeof CustomRoute
   '/gift-finder': typeof GiftFinderRoute
   '/shop': typeof ShopRoute
   '/under-200': typeof Under200Route
@@ -65,15 +74,23 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/gift-finder' | '/shop' | '/under-200' | '/product/$id'
+  fullPaths:
+    '/' | '/custom' | '/gift-finder' | '/shop' | '/under-200' | '/product/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/gift-finder' | '/shop' | '/under-200' | '/product/$id'
+  to: '/' | '/custom' | '/gift-finder' | '/shop' | '/under-200' | '/product/$id'
   id:
-    '__root__' | '/' | '/gift-finder' | '/shop' | '/under-200' | '/product/$id'
+    | '__root__'
+    | '/'
+    | '/custom'
+    | '/gift-finder'
+    | '/shop'
+    | '/under-200'
+    | '/product/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CustomRoute: typeof CustomRoute
   GiftFinderRoute: typeof GiftFinderRoute
   ShopRoute: typeof ShopRoute
   Under200Route: typeof Under200Route
@@ -87,6 +104,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/custom': {
+      id: '/custom'
+      path: '/custom'
+      fullPath: '/custom'
+      preLoaderRoute: typeof CustomRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gift-finder': {
@@ -122,6 +146,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CustomRoute: CustomRoute,
   GiftFinderRoute: GiftFinderRoute,
   ShopRoute: ShopRoute,
   Under200Route: Under200Route,
