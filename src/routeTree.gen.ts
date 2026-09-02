@@ -10,17 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BagRouteImport } from './routes/bag'
 import { Route as CustomRouteImport } from './routes/custom'
 import { Route as GiftFinderRouteImport } from './routes/gift-finder'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as StoryRouteImport } from './routes/story'
 import { Route as Under200RouteImport } from './routes/under-200'
+import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BagRoute = BagRouteImport.update({
@@ -53,6 +60,11 @@ const Under200Route = Under200RouteImport.update({
   path: '/under-200',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WishlistRoute = WishlistRouteImport.update({
+  id: '/wishlist',
+  path: '/wishlist',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductIdRoute = ProductIdRouteImport.update({
   id: '/product/$id',
   path: '/product/$id',
@@ -61,76 +73,90 @@ const ProductIdRoute = ProductIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/bag': typeof BagRoute
   '/custom': typeof CustomRoute
   '/gift-finder': typeof GiftFinderRoute
   '/shop': typeof ShopRoute
   '/story': typeof StoryRoute
   '/under-200': typeof Under200Route
+  '/wishlist': typeof WishlistRoute
   '/product/$id': typeof ProductIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/bag': typeof BagRoute
   '/custom': typeof CustomRoute
   '/gift-finder': typeof GiftFinderRoute
   '/shop': typeof ShopRoute
   '/story': typeof StoryRoute
   '/under-200': typeof Under200Route
+  '/wishlist': typeof WishlistRoute
   '/product/$id': typeof ProductIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/bag': typeof BagRoute
   '/custom': typeof CustomRoute
   '/gift-finder': typeof GiftFinderRoute
   '/shop': typeof ShopRoute
   '/story': typeof StoryRoute
   '/under-200': typeof Under200Route
+  '/wishlist': typeof WishlistRoute
   '/product/$id': typeof ProductIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/bag'
     | '/custom'
     | '/gift-finder'
     | '/shop'
     | '/story'
     | '/under-200'
+    | '/wishlist'
     | '/product/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/bag'
     | '/custom'
     | '/gift-finder'
     | '/shop'
     | '/story'
     | '/under-200'
+    | '/wishlist'
     | '/product/$id'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/bag'
     | '/custom'
     | '/gift-finder'
     | '/shop'
     | '/story'
     | '/under-200'
+    | '/wishlist'
     | '/product/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   BagRoute: typeof BagRoute
   CustomRoute: typeof CustomRoute
   GiftFinderRoute: typeof GiftFinderRoute
   ShopRoute: typeof ShopRoute
   StoryRoute: typeof StoryRoute
   Under200Route: typeof Under200Route
+  WishlistRoute: typeof WishlistRoute
   ProductIdRoute: typeof ProductIdRoute
 }
 
@@ -141,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bag': {
@@ -185,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Under200RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wishlist': {
+      id: '/wishlist'
+      path: '/wishlist'
+      fullPath: '/wishlist'
+      preLoaderRoute: typeof WishlistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$id': {
       id: '/product/$id'
       path: '/product/$id'
@@ -197,12 +237,14 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   BagRoute: BagRoute,
   CustomRoute: CustomRoute,
   GiftFinderRoute: GiftFinderRoute,
   ShopRoute: ShopRoute,
   StoryRoute: StoryRoute,
   Under200Route: Under200Route,
+  WishlistRoute: WishlistRoute,
   ProductIdRoute: ProductIdRoute,
 }
 export const routeTree = rootRouteImport
