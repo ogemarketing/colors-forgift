@@ -39,7 +39,7 @@ export function Footer() {
             <li><Link to="/under-200" className="hover:text-cream">{t("nav.under")}</Link></li>
             <li><Link to="/custom" className="hover:text-cream">{t("nav.custom")}</Link></li>
             <li><Link to="/story" className="hover:text-cream">{t("nav.story")}</Link></li>
-            <li><Link to="/faq" className="hover:text-cream">{ar ? "أسئلة وسياسات" : "FAQ & Policies"}</Link></li>
+            <li><Link to="/story" hash="faq" className="hover:text-cream">{ar ? "أسئلة وسياسات" : "FAQ & Policies"}</Link></li>
           </ul>
         </div>
 
