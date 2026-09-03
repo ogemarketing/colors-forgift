@@ -327,11 +327,11 @@
   -webkit-text-stroke: 1px oklch(0.22 0.02 40 / 10%);
 }
 @utility playground-scallop {
-  background-color: var(--yellow);
-  background-image: radial-gradient(circle at 32px 0, transparent 30px, var(--yellow) 31px);
-  background-size: 64px 64px;
-  background-repeat: repeat-x;
-  background-position: 0 -32px;
+  background-image:
+    radial-gradient(circle at 32px 32px, var(--yellow) 30px, transparent 31px),
+    linear-gradient(to bottom, transparent 32px, var(--yellow) 32px);
+  background-size: 64px 64px, 100% 100%;
+  background-repeat: repeat-x, no-repeat;
   animation: scallop-roll 4s linear infinite;
 }
 
