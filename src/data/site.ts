@@ -1,5 +1,5 @@
 // Contact + social details preserved from the previous Colors website.
-import logo from "@/assets/logo.png.asset.json";
+import logo from "@/assets/wordmark.png.asset.json";
 import butterfly from "@/assets/butterfly.jpg.asset.json";
 import founder from "@/assets/founder.jpeg.asset.json";
 

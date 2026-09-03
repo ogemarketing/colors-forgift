@@ -35,7 +35,7 @@ export function Header() {
     >
       <div className="mx-auto flex h-18 max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
         <Link to="/" className="flex shrink-0 items-center gap-2" onClick={() => setOpen(false)}>
-          <img src={site.logoUrl} alt="Colors handmade gifts" className="h-10 w-auto rounded-lg" />
+          <img src={site.logoUrl} alt="Colors handmade gifts" className="h-11 w-auto sm:h-12" />
         </Link>
 
         <nav className="mx-auto hidden items-center gap-1 lg:flex">

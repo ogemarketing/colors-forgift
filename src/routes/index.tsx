@@ -6,6 +6,7 @@ import { site, waLink } from "@/data/site";
 import { ProductCard } from "@/components/ProductCard";
 import { GiftFinder } from "@/components/GiftFinder";
 import { Butterfly, ButterflyField } from "@/components/Butterfly";
+import { BrandPlayground } from "@/components/BrandPlayground";
 import { useReveal, useScrollProgress } from "@/lib/reveal";
 
 import note1 from "@/assets/note1.jpeg.asset.json";
@@ -116,6 +117,9 @@ function Index() {
           </div>
         </div>
       </section>
+
+      {/* BRAND PLAYGROUND */}
+      <BrandPlayground />
 
       {/* STORY SCROLL */}
       <div ref={storyRef} className="relative overflow-hidden border-y-2 border-ink/10 bg-ink py-24 text-cream">
