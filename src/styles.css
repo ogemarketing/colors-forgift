@@ -224,6 +224,117 @@
   animation: marquee-x 26s linear infinite;
 }
 
+/* ---- Brand playground (Unique Pieces composition) ---- */
+@keyframes grid-drift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 64px 64px, 64px 64px;
+  }
+}
+@keyframes letter-bob {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+  50% {
+    translate: 0 -0.08em;
+    scale: 1.04;
+  }
+}
+@keyframes ring-spin {
+  0% {
+    transform: rotate(0deg) translateX(10px) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) translateX(10px) rotate(-180deg) scale(1.25);
+  }
+  100% {
+    transform: rotate(360deg) translateX(10px) rotate(-360deg) scale(1);
+  }
+}
+@keyframes dot-pop {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
+}
+@keyframes fly-path {
+  0% {
+    transform: translate(0, 0) rotate(-8deg) scaleX(1);
+  }
+  25% {
+    transform: translate(28px, -26px) rotate(8deg) scaleX(0.8);
+  }
+  50% {
+    transform: translate(-14px, -44px) rotate(-6deg) scaleX(1);
+  }
+  75% {
+    transform: translate(-30px, -12px) rotate(10deg) scaleX(0.82);
+  }
+  100% {
+    transform: translate(0, 0) rotate(-8deg) scaleX(1);
+  }
+}
+@keyframes word-wobble {
+  0%,
+  100% {
+    transform: rotate(-2deg) translateY(0);
+  }
+  50% {
+    transform: rotate(2deg) translateY(-8px);
+  }
+}
+@keyframes scallop-roll {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: 64px;
+  }
+}
+
+@utility playground-grid {
+  background-image:
+    linear-gradient(to right, var(--cream) 1.5px, transparent 1.5px),
+    linear-gradient(to bottom, var(--cream) 1.5px, transparent 1.5px);
+  background-size: 64px 64px;
+  animation: grid-drift 6s linear infinite;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 85%);
+}
+@utility playground-letter {
+  animation: letter-bob 4.5s ease-in-out infinite;
+  filter: drop-shadow(0 12px 0 oklch(0.55 0.2 40 / 25%));
+}
+@utility playground-ring {
+  animation: ring-spin 9s linear infinite;
+}
+@utility playground-dot {
+  animation: dot-pop 3.2s ease-in-out infinite;
+}
+@utility playground-fly {
+  animation: fly-path 8s ease-in-out infinite;
+}
+@utility playground-word {
+  animation: word-wobble 5s ease-in-out infinite;
+  -webkit-text-stroke: 1px oklch(0.22 0.02 40 / 10%);
+}
+@utility playground-scallop {
+  background-color: var(--yellow);
+  background-image: radial-gradient(circle at 32px 0, transparent 30px, var(--yellow) 31px);
+  background-size: 64px 64px;
+  background-repeat: repeat-x;
+  background-position: 0 -32px;
+  animation: scallop-roll 4s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
