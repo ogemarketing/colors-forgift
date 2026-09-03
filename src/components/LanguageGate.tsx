@@ -15,7 +15,7 @@ export function LanguageGate() {
         style={{ background: "var(--gradient-logo)", filter: "blur(40px)" }}
       />
       <div className="relative w-full max-w-lg text-center">
-        <img src={site.logoUrl} alt="Colors" className="mx-auto h-20 w-auto rounded-2xl" />
+        <img src={site.logoUrl} alt="Colors" className="mx-auto h-24 w-auto" />
         <h1 className="mt-8 display-huge text-3xl sm:text-4xl">{t("gate.title")}</h1>
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           <button

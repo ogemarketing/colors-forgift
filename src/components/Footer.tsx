@@ -15,7 +15,7 @@ export function Footer() {
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-2">
-          <img src={site.logoUrl} alt="Colors" className="h-12 w-auto rounded-lg" />
+          <img src={site.logoUrl} alt="Colors" className="h-12 w-auto" />
           <p className="mt-4 max-w-sm text-sm text-cream/70">
             {ar
               ? "هدايا هاند ميد معمولة بالإيد في مصر — كل قطعة مالهاش تاني."
