@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LanguageProvider } from "@/lib/i18n";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { InstagramFeed } from "@/components/InstagramFeed";
 import { LanguageGate } from "@/components/LanguageGate";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -132,6 +133,7 @@ function RootComponent() {
           {/* Required: nested routes render here. */}
           <Outlet />
         </main>
+        <InstagramFeed />
         <Footer />
         <Toaster />
       </LanguageProvider>
