@@ -14,16 +14,91 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      instagram_posts: {
+        Row: {
+          caption: string | null
+          category: Database["public"]["Enums"]["insta_category"]
+          created_at: string
+          created_by: string | null
+          id: string
+          image_path: string | null
+          image_url: string
+          instagram_url: string
+          posted_at: string
+          status: Database["public"]["Enums"]["insta_status"]
+          updated_at: string
+        }
+        Insert: {
+          caption?: string | null
+          category?: Database["public"]["Enums"]["insta_category"]
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          image_path?: string | null
+          image_url: string
+          instagram_url: string
+          posted_at?: string
+          status?: Database["public"]["Enums"]["insta_status"]
+          updated_at?: string
+        }
+        Update: {
+          caption?: string | null
+          category?: Database["public"]["Enums"]["insta_category"]
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          image_path?: string | null
+          image_url?: string
+          instagram_url?: string
+          posted_at?: string
+          status?: Database["public"]["Enums"]["insta_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
+      insta_category:
+        | "new_collection"
+        | "new_products"
+        | "markets_events"
+        | "behind_the_scenes"
+        | "reels"
+      insta_status: "draft" | "published"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +225,16 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+      insta_category: [
+        "new_collection",
+        "new_products",
+        "markets_events",
+        "behind_the_scenes",
+        "reels",
+      ],
+      insta_status: ["draft", "published"],
+    },
   },
 } as const
