@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Instagram, Play } from "lucide-react";
-import { getInstagramFeed, type InstaPost } from "@/lib/instagram.functions";
+import { listPublishedInstagramPosts } from "@/lib/instagram.functions";
+import { CATEGORIES, categoryLabel, type InstaCategory, type InstaPost } from "@/lib/instagram-cms";
 import { site } from "@/data/site";
 import { useLang } from "@/lib/i18n";
 import { useCatalog } from "@/lib/store";
@@ -15,26 +17,39 @@ export function InstagramFeed() {
   const { lang } = useLang();
   const ar = lang === "ar";
   const catalog = useCatalog();
-  const fetchFeed = useServerFn(getInstagramFeed);
+  const fetchPosts = useServerFn(listPublishedInstagramPosts);
   const { ref, className: rc } = useReveal();
+  const [filter, setFilter] = useState<"all" | InstaCategory>("all");
 
   const { data } = useQuery({
-    queryKey: ["instagram-feed"],
-    queryFn: () => fetchFeed(),
-    staleTime: 10 * 60 * 1000,
+    queryKey: ["instagram-posts"],
+    queryFn: () => fetchPosts(),
+    staleTime: 5 * 60 * 1000,
   });
 
-  // Until the Instagram account is connected, show studio photos linking to the profile.
-  const posts: InstaPost[] =
-    data?.posts.length
-      ? data.posts
-      : catalog.slice(0, 6).map((p) => ({
-          id: p.id,
-          image: p.images[0] ?? "",
-          permalink: site.instagram,
-          caption: ar ? p.nameAr : p.name,
-          isVideo: false,
-        }));
+  const real = data ?? [];
+  const hasReal = real.length > 0;
+
+  // Until the first post is published from the admin, show studio photos linking to the profile.
+  const posts: InstaPost[] = hasReal
+    ? filter === "all"
+      ? real
+      : real.filter((p) => p.category === filter)
+    : catalog.slice(0, 6).map((p) => ({
+        id: p.id,
+        image_url: p.images[0] ?? "",
+        image_path: null,
+        instagram_url: site.instagram,
+        caption: ar ? p.nameAr : p.name,
+        posted_at: "",
+        category: "new_products" as const,
+        status: "published" as const,
+      }));
+
+  const chip = (on: boolean) =>
+    `rounded-full border-2 px-4 py-1.5 text-xs font-bold transition-all ${
+      on ? "border-ink bg-ink text-cream" : "border-ink/15 hover:border-ink"
+    }`;
 
   return (
     <section ref={ref} className={`${rc} relative overflow-hidden py-24 sm:py-32`} aria-labelledby="insta-title">
@@ -59,32 +74,66 @@ export function InstagramFeed() {
           </a>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-          {posts.map((post, i) => (
-            <a
-              key={post.id}
-              href={post.permalink}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={post.caption || "Instagram post"}
-              className={`group relative block aspect-square overflow-hidden rounded-2xl border-2 border-ink/10 bg-cream ring-4 ring-transparent transition-all duration-500 hover:-translate-y-1 hover:rotate-0 ${tilts[i % tilts.length]} ${rings[i % rings.length]}`}
-            >
-              <img
-                src={post.image}
-                alt={post.caption ? post.caption.slice(0, 90) : "Colors on Instagram"}
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-              <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink/0 transition-colors duration-500 group-hover:bg-ink/25">
-                {post.isVideo ? (
-                  <Play className="h-7 w-7 text-cream opacity-90" />
-                ) : (
-                  <Instagram className="h-7 w-7 text-cream opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+        {hasReal && (
+          <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Filter posts">
+            <button type="button" role="tab" aria-selected={filter === "all"} onClick={() => setFilter("all")} className={chip(filter === "all")}>
+              {ar ? "الكل" : "All"}
+            </button>
+            {CATEGORIES.map((c) => (
+              <button
+                key={c.value}
+                type="button"
+                role="tab"
+                aria-selected={filter === c.value}
+                onClick={() => setFilter(c.value)}
+                className={chip(filter === c.value)}
+              >
+                {ar ? c.ar : c.en}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {posts.length === 0 ? (
+          <p className="mt-10 text-sm text-ink-soft">{ar ? "لسه مفيش بوستات في القسم ده." : "No posts in this category yet."}</p>
+        ) : (
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+            {posts.map((post, i) => (
+              <a
+                key={post.id}
+                href={post.instagram_url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={post.caption || "Instagram post"}
+                className={`group relative block aspect-square overflow-hidden rounded-2xl border-2 border-ink/10 bg-cream ring-4 ring-transparent transition-all duration-500 hover:-translate-y-1 hover:rotate-0 ${tilts[i % tilts.length]} ${rings[i % rings.length]}`}
+              >
+                <img
+                  src={post.image_url}
+                  alt={post.caption ? post.caption.slice(0, 90) : "Colors on Instagram"}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+                {hasReal && (
+                  <span className="pointer-events-none absolute start-2 top-2 rounded-full bg-cream/90 px-2 py-0.5 text-[10px] font-bold text-ink">
+                    {categoryLabel(post.category, ar)}
+                  </span>
                 )}
-              </span>
-            </a>
-          ))}
-        </div>
+                <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink/0 transition-colors duration-500 group-hover:bg-ink/25">
+                  {post.category === "reels" ? (
+                    <Play className="h-7 w-7 text-cream opacity-90" />
+                  ) : (
+                    <Instagram className="h-7 w-7 text-cream opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                  )}
+                </span>
+                {hasReal && post.caption && (
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-ink/80 to-transparent p-2 text-[11px] leading-snug text-cream transition-transform duration-500 group-hover:translate-y-0">
+                    {post.caption.slice(0, 70)}
+                  </span>
+                )}
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
