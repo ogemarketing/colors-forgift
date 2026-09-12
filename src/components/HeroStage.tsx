@@ -155,8 +155,24 @@ export function HeroStage() {
               </p>
               <div className="flex items-center gap-4">
                 <span className="h-px w-10 bg-ink/30" aria-hidden="true" />
-                <span className="font-display text-sm tabular-nums tracking-[0.2em]">
-                  {String(active + 1).padStart(2, "0")} / {String(N).padStart(2, "0")}
+                <span className="flex items-center gap-1 font-display text-sm tabular-nums tracking-[0.2em]">
+                  {/* number rolls instead of snapping */}
+                  <span className="relative block h-5 w-6 overflow-hidden" aria-hidden="true">
+                    <span
+                      className="absolute inset-x-0 top-0 block"
+                      style={{
+                        transform: `translateY(${-active * 1.25}rem)`,
+                        transition: "transform 900ms cubic-bezier(0.22, 1, 0.36, 1)",
+                      }}
+                    >
+                      {CLIPS.map((_, i) => (
+                        <span key={i} className="block h-5 leading-5">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                  <span className="sr-only">{active + 1}</span>/ {String(N).padStart(2, "0")}
                 </span>
               </div>
               <div className="flex flex-wrap gap-3 lg:justify-end">
