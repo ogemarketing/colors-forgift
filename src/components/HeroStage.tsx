@@ -208,7 +208,10 @@ export function HeroStage() {
                   transition: reduced ? "transform 600ms ease, opacity 600ms ease" : undefined,
                 }}
               >
-                <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-ink/10 shadow-[0_40px_80px_-40px_oklch(0.25_0.05_300/45%)]">
+                <div
+                  className="relative overflow-hidden rounded-[1.75rem] border-2 border-ink/10 shadow-[0_40px_80px_-40px_oklch(0.25_0.05_300/45%)]"
+                  style={{ background: "var(--gradient-logo)" }}
+                >
                   <video
                     src={c.src}
                     muted
