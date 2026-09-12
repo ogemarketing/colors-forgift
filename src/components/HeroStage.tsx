@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Butterfly } from "@/components/Butterfly";
 
 import v1 from "@/assets/hero01.mp4.asset.json";
@@ -154,8 +155,24 @@ export function HeroStage() {
               </p>
               <div className="flex items-center gap-4">
                 <span className="h-px w-10 bg-ink/30" aria-hidden="true" />
-                <span className="font-display text-sm tabular-nums tracking-[0.2em]">
-                  {String(active + 1).padStart(2, "0")} / {String(N).padStart(2, "0")}
+                <span className="flex items-center gap-1 font-display text-sm tabular-nums tracking-[0.2em]">
+                  {/* number rolls instead of snapping */}
+                  <span className="relative block h-5 w-6 overflow-hidden" aria-hidden="true">
+                    <span
+                      className="absolute inset-x-0 top-0 block"
+                      style={{
+                        transform: `translateY(${-active * 1.25}rem)`,
+                        transition: "transform 900ms cubic-bezier(0.22, 1, 0.36, 1)",
+                      }}
+                    >
+                      {CLIPS.map((_, i) => (
+                        <span key={i} className="block h-5 leading-5">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                  <span className="sr-only">{active + 1}</span>/ {String(N).padStart(2, "0")}
                 </span>
               </div>
               <div className="flex flex-wrap gap-3 lg:justify-end">
@@ -186,22 +203,29 @@ export function HeroStage() {
             const d = wrap(c.i - pos);
             const a = Math.abs(d);
             const near = a < 1.6;
-            const x = Math.sin(d * 0.85) * 62; // % of stage width
-            const y = Math.abs(Math.sin(d * 0.5)) * 6;
-            const z = -a * 340;
-            const scale = Math.max(0.4, 1 - a * 0.26);
-            const opacity = Math.max(0, 1 - a * 0.42);
-            const rotY = -d * 16;
-            const rotZ = d * 2.5;
-            const mx = near ? mouse.x * (18 - a * 8) : 0;
-            const my = near ? mouse.y * (12 - a * 6) : 0;
+            // mobile: the stack travels vertically, neighbours peek above/below
+            const x = isMobile ? Math.sin(d * 0.9) * 22 : Math.sin(d * 0.85) * 62; // % of stage
+            const y = isMobile ? d * 46 : Math.abs(Math.sin(d * 0.5)) * 6;
+            const z = isMobile ? -a * 240 : -a * 340;
+            const scale = Math.max(0.4, 1 - a * (isMobile ? 0.3 : 0.26));
+            const opacity = Math.max(0, 1 - a * (isMobile ? 0.55 : 0.42));
+            const rotY = isMobile ? -d * 6 : -d * 16;
+            const rotZ = d * (isMobile ? 1.5 : 2.5);
+            const mx = near && !isMobile ? mouse.x * (18 - a * 8) : 0;
+            const my = near && !isMobile ? mouse.y * (12 - a * 6) : 0;
 
             return (
               <div
                 key={c.i}
                 className="pointer-events-none absolute left-1/2 top-1/2 will-change-transform"
                 style={{
-                  width: c.portrait ? "min(38vw, 300px)" : "min(72vw, 720px)",
+                  width: isMobile
+                    ? c.portrait
+                      ? "min(56vw, 260px)"
+                      : "min(84vw, 400px)"
+                    : c.portrait
+                      ? "min(38vw, 300px)"
+                      : "min(72vw, 720px)",
                   transform: `translate(-50%, -50%) translate3d(calc(${x}% + ${mx}px), calc(${y}% + ${my}px), ${z}px) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${scale})`,
                   opacity,
                   zIndex: Math.round(100 - a * 10),
