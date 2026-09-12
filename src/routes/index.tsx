@@ -6,7 +6,7 @@ import { site, waLink } from "@/data/site";
 import { ProductCard } from "@/components/ProductCard";
 import { GiftFinder } from "@/components/GiftFinder";
 import { Butterfly, ButterflyField } from "@/components/Butterfly";
-import { HeroPlayground } from "@/components/HeroPlayground";
+import { HeroStage } from "@/components/HeroStage";
 import { useReveal, useScrollProgress } from "@/lib/reveal";
 
 import note1 from "@/assets/note1.jpeg.asset.json";
@@ -62,64 +62,11 @@ function Index() {
   const under200 = catalog.filter((x) => x.price < 200).slice(0, 4);
   const featured = catalog.filter((x) => x.featured).slice(0, 6);
   const personalizable = catalog.filter((x) => x.personalizable).slice(0, 3);
-  const heroShots = catalog.slice(0, 6);
 
   return (
     <div className="overflow-x-clip">
-      {/* SCROLL HERO */}
-      <HeroPlayground />
-
-      {/* HERO */}
-      <section className="relative overflow-hidden pb-16 pt-10 sm:pt-16">
-        <ButterflyField count={7} />
-        <div
-          className="pointer-events-none absolute -start-32 -top-32 h-96 w-96 rounded-full opacity-40 blur-3xl"
-          style={{ background: "var(--gradient-logo)" }}
-        />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-orange">{t("hero.eyebrow")}</p>
-            <h1 className="mt-4 display-huge text-5xl leading-[0.95] sm:text-7xl">
-              {t("hero.title1")}
-              <br />
-              <span className="text-orange">{t("hero.title2")}</span>
-            </h1>
-            <p className="mt-5 max-w-lg text-lg text-ink-soft">{t("hero.lede")}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/gift-finder"
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 font-bold text-cream transition-transform hover:-translate-y-0.5"
-              >
-                {t("hero.cta1")} <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/shop"
-                className="inline-flex items-center gap-2 rounded-full border-2 border-ink px-6 py-3.5 font-bold hover:bg-ink hover:text-cream"
-              >
-                {t("hero.cta2")}
-              </Link>
-            </div>
-            <p className="mt-8 text-xs font-semibold uppercase tracking-[0.3em] text-ink-soft">{t("hero.scroll")} ↓</p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            {heroShots.map((prod, i) => (
-              <Link
-                key={prod.id}
-                to="/product/$id"
-                params={{ id: prod.id }}
-                className={`overflow-hidden rounded-2xl border-2 border-ink/10 ${i % 3 === 1 ? "translate-y-5" : ""}`}
-              >
-                <img
-                  src={prod.images[0]}
-                  alt={ar ? prod.nameAr : prod.name}
-                  className="aspect-square h-full w-full object-cover transition-transform duration-700 hover:scale-110"
-                />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* CINEMATIC VIDEO HERO */}
+      <HeroStage />
 
       {/* STORY SCROLL */}
       <div ref={storyRef} className="relative overflow-hidden border-y-2 border-ink/10 bg-ink py-24 text-cream">
