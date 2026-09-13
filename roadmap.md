@@ -1,0 +1,4 @@
+- [ ] Add sixth uploaded video to hero
+- [ ] Enlarge and equalize hero videos with creative motion
+- [ ] Complete secure manual Instagram post publishing
+- [ ] Add Pinterest inspiration section with search suggestions
