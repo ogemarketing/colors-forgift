@@ -37,6 +37,7 @@ function wrap(d: number) {
 
 export function HeroStage() {
   const { lang } = useLang();
+  const isMobile = useIsMobile();
   const ar = lang === "ar";
   const wrapRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
