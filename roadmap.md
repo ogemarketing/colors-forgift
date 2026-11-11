@@ -1,4 +1,6 @@
-- [ ] Add sixth uploaded video to hero
-- [ ] Enlarge and equalize hero videos with creative motion
-- [ ] Complete secure manual Instagram post publishing
-- [ ] Add Pinterest inspiration section with search suggestions
+- [ ] Rebuild homepage hero as floating video windows with the exact Colors wordmark and original video quality
+- [ ] Add secure sign-in and founder-only access for youstinagirgis17@gmail.com
+- [ ] Build persistent founder tools for products, categories, videos, campaigns, and website settings
+- [ ] Add WhatsApp ordering from product pages and a multi-product bag message
+- [ ] Add Pinterest inspiration before the Instagram feed
+- [ ] Verify founder access, saved changes, video behavior, and WhatsApp order links
