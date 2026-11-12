@@ -15,6 +15,13 @@
       "when": 1794442133190,
       "tag": "0001_create_founder_storefront_content",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794442345320,
+      "tag": "0002_public_media_and_founder_profile",
+      "breakpoints": true
     }
   ]
 }
