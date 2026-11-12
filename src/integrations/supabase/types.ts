@@ -14,6 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
+      catalog_products: {
+        Row: {
+          data: Json
+          is_archived: boolean
+          product_id: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          data: Json
+          is_archived?: boolean
+          product_id: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          data?: Json
+          is_archived?: boolean
+          product_id?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      founder_profiles: {
+        Row: {
+          avatar_path: string | null
+          display_name: string
+          preferences: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_path?: string | null
+          display_name?: string
+          preferences?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_path?: string | null
+          display_name?: string
+          preferences?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      hero_videos: {
+        Row: {
+          data: Json
+          id: string
+          is_enabled: boolean
+          show_in_hero: boolean
+          sort_order: number
+          storage_path: string
+          updated_at: string
+        }
+        Insert: {
+          data: Json
+          id?: string
+          is_enabled?: boolean
+          show_in_hero?: boolean
+          sort_order?: number
+          storage_path: string
+          updated_at?: string
+        }
+        Update: {
+          data?: Json
+          id?: string
+          is_enabled?: boolean
+          show_in_hero?: boolean
+          sort_order?: number
+          storage_path?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       instagram_posts: {
         Row: {
           caption: string | null
@@ -56,6 +134,63 @@ export type Database = {
         }
         Relationships: []
       }
+      product_categories: {
+        Row: {
+          category_key: string
+          data: Json
+          is_visible: boolean
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          category_key: string
+          data: Json
+          is_visible?: boolean
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          category_key?: string
+          data?: Json
+          is_visible?: boolean
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      seasonal_campaigns: {
+        Row: {
+          data: Json
+          ends_at: string | null
+          feature_home: boolean
+          id: string
+          is_active: boolean
+          sort_order: number
+          starts_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          data: Json
+          ends_at?: string | null
+          feature_home?: boolean
+          id?: string
+          is_active?: boolean
+          sort_order?: number
+          starts_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          data?: Json
+          ends_at?: string | null
+          feature_home?: boolean
+          id?: string
+          is_active?: boolean
+          sort_order?: number
+          starts_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -77,6 +212,24 @@ export type Database = {
         }
         Relationships: []
       }
+      website_settings: {
+        Row: {
+          data: Json
+          setting_key: string
+          updated_at: string
+        }
+        Insert: {
+          data: Json
+          setting_key: string
+          updated_at?: string
+        }
+        Update: {
+          data?: Json
+          setting_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -89,6 +242,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_founder: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"
