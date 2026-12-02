@@ -29,7 +29,10 @@ export const dict = {
   "gate.enSub": { en: "Continue in English", ar: "Continue in English" },
 
   // hero
-  "hero.eyebrow": { en: "handmade studio · no two alike", ar: "استوديو هاند ميد · مفيش قطعتين زي بعض" },
+  "hero.eyebrow": {
+    en: "handmade studio · no two alike",
+    ar: "استوديو هاند ميد · مفيش قطعتين زي بعض",
+  },
   "hero.title1": { en: "Give them something", ar: "اديله حاجة" },
   "hero.title2": { en: "that feels like them.", ar: "شبهه هو بالظبط." },
   "hero.lede": {
@@ -42,10 +45,16 @@ export const dict = {
 
   // story scroll
   "story1.t": { en: "It starts as a block of clay.", ar: "بتبدأ بقطعة صلصال." },
-  "story1.d": { en: "Warmed, kneaded and worked by hand until it's soft enough to shape.", ar: "بندفيها ونعجنها بالإيد لحد ما تبقى طرية." },
+  "story1.d": {
+    en: "Warmed, kneaded and worked by hand until it's soft enough to shape.",
+    ar: "بندفيها ونعجنها بالإيد لحد ما تبقى طرية.",
+  },
   "story2.t": { en: "Then it becomes them.", ar: "وبعدين بتبقى شبهه." },
-  "story2.d": { en: "Their cat. Their coffee. Their favourite colour. The joke only you two get.", ar: "قطته، قهوته، لونه المفضل، النكتة اللي مالهاش غيركم." },
-  "story3.t": { en: "\"I saw this and thought of you.\"", ar: "«شوفتها وافتكرتك.»" },
+  "story2.d": {
+    en: "Their cat. Their coffee. Their favourite colour. The joke only you two get.",
+    ar: "قطته، قهوته، لونه المفضل، النكتة اللي مالهاش غيركم.",
+  },
+  "story3.t": { en: '"I saw this and thought of you."', ar: "«شوفتها وافتكرتك.»" },
   "story3.d": { en: "That's the whole point of Colors.", ar: "دي فكرة Colors كلها." },
 
   // gift finder
@@ -60,7 +69,10 @@ export const dict = {
   "gf.results": { en: "We found something for them.", ar: "لقينا حاجة تناسبه." },
   "gf.again": { en: "Try Again", ar: "جرّب تاني" },
   "gf.more": { en: "Show Me More", ar: "وريني أكتر" },
-  "gf.none": { en: "Nothing matched exactly — but these are close.", ar: "مفيش مطابقة بالظبط، بس دول قريبين." },
+  "gf.none": {
+    en: "Nothing matched exactly — but these are close.",
+    ar: "مفيش مطابقة بالظبط، بس دول قريبين.",
+  },
 
   // product
   "p.addToCart": { en: "Add to bag", ar: "ضيف للشنطة" },
@@ -92,10 +104,16 @@ export const dict = {
   "s.process": { en: "Made by hand", ar: "معمولة بالإيد" },
   "s.custom": { en: "You describe them. We make the gift.", ar: "انت توصفه. واحنا نعمل الهدية." },
   "s.customSub": {
-    en: "\"My friend loves cats, coffee, purple and books.\" That's enough for us to start.",
+    en: '"My friend loves cats, coffee, purple and books." That\'s enough for us to start.',
     ar: "«صاحبتي بتحب القطط والقهوة والبمبي والكتب.» كده كفاية نبدأ.",
   },
   "s.reviews": { en: "Straight from our inbox", ar: "من الرسايل اللي بتوصلنا" },
+  "pin.title": { en: "Need ideas? Start on Pinterest", ar: "محتاج فكرة؟ ابدأ من Pinterest" },
+  "pin.sub": {
+    en: "We collect clay, charm, tote and pillow ideas there. Tap a search, fall in love with an idea, and we'll hand-make it yours.",
+    ar: "بنجمع هناك أفكار للصلصال والميداليات والتوت باج والمخدات. دوس على أي بحث، اختار اللي يعجبك، واحنا نعملهولك بإيدنا.",
+  },
+  "pin.cta": { en: "Search on Pinterest", ar: "دوّر على Pinterest" },
   "s.reviewsSub": {
     en: "Real screenshots from real customers — their reactions when the piece arrived.",
     ar: "سكرين شوت حقيقي من عملاء حقيقيين وقت ما وصلتهم القطعة.",
@@ -111,13 +129,16 @@ export const dict = {
   "f.recipient": { en: "Who is it for?", ar: "الهدية لمين؟" },
   "f.occasion": { en: "Occasion", ar: "المناسبة" },
   "f.budget": { en: "Budget (optional)", ar: "الميزانية (اختياري)" },
-  "f.message": { en: "Anything else? Their favourite colour, animal, joke...", ar: "أي تفاصيل تانية؟ لونه، حيوانه، نكتة بينكم..." },
+  "f.message": {
+    en: "Anything else? Their favourite colour, animal, joke...",
+    ar: "أي تفاصيل تانية؟ لونه، حيوانه، نكتة بينكم...",
+  },
   "f.send": { en: "Send on WhatsApp", ar: "ابعت على واتساب" },
   "f.describe": { en: "Describe them", ar: "وصفه لنا" },
 
   // shop
   "shop.title": { en: "Everything we make", ar: "كل اللي بنعمله" },
-  "shop.search": { en: "Search — try \"gift for best friend\"", ar: "دوّر — جرّب «هدية لصاحبتي»" },
+  "shop.search": { en: 'Search — try "gift for best friend"', ar: "دوّر — جرّب «هدية لصاحبتي»" },
   "shop.filters": { en: "Filters", ar: "فلاتر" },
   "shop.clear": { en: "Clear all", ar: "امسح الكل" },
   "shop.results": { en: "pieces", ar: "قطعة" },
@@ -127,7 +148,10 @@ export const dict = {
   "shop.new": { en: "New", ar: "جديد" },
   "shop.limited": { en: "Limited edition", ar: "إصدار محدود" },
 
-  "footer.rights": { en: "© 2026 Colors Studio — made with clay & code", ar: "© ٢٠٢٦ Colors Studio — معمول بالصلصال والكود" },
+  "footer.rights": {
+    en: "© 2026 Colors Studio — made with clay & code",
+    ar: "© ٢٠٢٦ Colors Studio — معمول بالصلصال والكود",
+  },
 } satisfies Dict;
 
 export type Key = keyof typeof dict;
@@ -182,7 +206,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback((k: Key) => dict[k][lang], [lang]);
 
-  const value = useMemo(() => ({ lang, setLang, t, chosen, choose }), [lang, setLang, t, chosen, choose]);
+  const value = useMemo(
+    () => ({ lang, setLang, t, chosen, choose }),
+    [lang, setLang, t, chosen, choose],
+  );
   return <LangCtx.Provider value={value}>{children}</LangCtx.Provider>;
 }
 
@@ -234,11 +261,7 @@ export const tagLabels = {
   },
 } as const;
 
-export function label(
-  group: keyof typeof tagLabels,
-  key: string,
-  lang: Lang,
-): string {
+export function label(group: keyof typeof tagLabels, key: string, lang: Lang): string {
   const g = tagLabels[group] as Record<string, { en: string; ar: string }>;
   return g[key]?.[lang] ?? key;
 }

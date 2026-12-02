@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Sparkles, MessageCircle, Hand } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Sparkles, MessageCircle, Hand } from "lucide-react";
 import { useLang, label, tagLabels } from "@/lib/i18n";
 import { useCatalog } from "@/lib/store";
 import { site, waLink } from "@/data/site";
@@ -38,13 +38,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function Section({
-  children,
-  className = "",
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
+function Section({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   const { ref, className: rc } = useReveal();
   return (
     <section ref={ref} className={`${rc} ${className}`}>
@@ -52,6 +46,13 @@ function Section({
     </section>
   );
 }
+
+const PIN_SEARCHES = [
+  { q: "polymer clay designs", en: "Polymer clay designs", ar: "تصميمات بوليمر كلاي" },
+  { q: "medal charm ideas", en: "Medal & charm ideas", ar: "أفكار ميداليات" },
+  { q: "tote bag design ideas", en: "Designs for a tote bag", ar: "أشكال على توت باج" },
+  { q: "pillow design ideas", en: "Designs for a pillow", ar: "أشكال على مخدة" },
+] as const;
 
 function Index() {
   const { t, lang } = useLang();
@@ -69,14 +70,21 @@ function Index() {
       <HeroFloat />
 
       {/* STORY SCROLL */}
-      <div ref={storyRef} className="relative overflow-hidden border-y-2 border-ink/10 bg-ink py-24 text-cream">
+      <div
+        ref={storyRef}
+        className="relative overflow-hidden border-y-2 border-ink/10 bg-ink py-24 text-cream"
+      >
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-1.5"
           style={{ background: "var(--gradient-logo)" }}
         />
         <Butterfly
           className="pointer-events-none absolute h-24 w-24 text-cream/20"
-          style={{ top: `${10 + p * 60}%`, insetInlineStart: `${8 + p * 70}%`, transform: `rotate(${p * 40}deg)` }}
+          style={{
+            top: `${10 + p * 60}%`,
+            insetInlineStart: `${8 + p * 70}%`,
+            transform: `rotate(${p * 40}deg)`,
+          }}
         />
         <div className="relative mx-auto max-w-4xl space-y-16 px-4 text-center sm:px-6">
           {[
@@ -132,7 +140,10 @@ function Index() {
               <h2 className="display-huge text-3xl sm:text-5xl">{t("s.under")}</h2>
               <p className="mt-2 text-ink-soft">{t("s.underSub")}</p>
             </div>
-            <Link to="/under-200" className="inline-flex items-center gap-2 font-bold underline decoration-orange decoration-2 underline-offset-4">
+            <Link
+              to="/under-200"
+              className="inline-flex items-center gap-2 font-bold underline decoration-orange decoration-2 underline-offset-4"
+            >
               {t("nav.under")} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -154,6 +165,35 @@ function Index() {
         </div>
       </Section>
 
+      {/* PINTEREST INSPO */}
+      <Section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        <div className="relative overflow-hidden rounded-[2rem] border-2 border-ink bg-pink/20 p-8 sm:p-12">
+          <Butterfly className="pointer-events-none absolute -start-6 -top-6 h-32 w-32 text-ink/10 animate-float-soft" />
+          <div className="relative flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-xl">
+              <p className="inline-flex items-center gap-2 rounded-full bg-[#E60023] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-white">
+                Pinterest
+              </p>
+              <h2 className="mt-4 display-huge text-3xl sm:text-5xl">{t("pin.title")}</h2>
+              <p className="mt-3 text-ink-soft">{t("pin.sub")}</p>
+            </div>
+          </div>
+          <div className="relative mt-8 flex flex-wrap gap-3">
+            {PIN_SEARCHES.map((s) => (
+              <a
+                key={s.q}
+                href={`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(s.q)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-cream px-5 py-2.5 font-semibold transition-all hover:-translate-y-0.5 hover:bg-[#E60023] hover:text-white hover:shadow-pop"
+              >
+                {ar ? s.ar : s.en} <ArrowUpRight className="h-4 w-4" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </Section>
+
       {/* PERSONALIZATION */}
       <Section className="relative overflow-hidden bg-lavender/25 py-20">
         <Butterfly className="pointer-events-none absolute -end-6 top-8 h-40 w-40 text-ink/10 animate-float-soft" />
@@ -164,14 +204,26 @@ function Index() {
             </p>
             <h2 className="mt-4 display-huge text-3xl sm:text-5xl">{t("s.personal")}</h2>
             <p className="mt-3 max-w-lg text-ink-soft">{t("s.personalSub")}</p>
-            <Link to="/custom" className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-bold text-cream">
+            <Link
+              to="/custom"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-bold text-cream"
+            >
               {t("nav.custom")} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           <div className="grid grid-cols-3 gap-4">
             {personalizable.map((prod) => (
-              <Link key={prod.id} to="/product/$id" params={{ id: prod.id }} className="overflow-hidden rounded-2xl border-2 border-ink/10">
-                <img src={prod.images[0]} alt={ar ? prod.nameAr : prod.name} className="aspect-square w-full object-cover" />
+              <Link
+                key={prod.id}
+                to="/product/$id"
+                params={{ id: prod.id }}
+                className="overflow-hidden rounded-2xl border-2 border-ink/10"
+              >
+                <img
+                  src={prod.images[0]}
+                  alt={ar ? prod.nameAr : prod.name}
+                  className="aspect-square w-full object-cover"
+                />
               </Link>
             ))}
           </div>
@@ -247,14 +299,19 @@ function Index() {
             className="w-full rounded-[2rem] border-2 border-ink object-cover"
           />
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-orange">{t("s.founder")}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-orange">
+              {t("s.founder")}
+            </p>
             <h2 className="mt-3 display-huge text-3xl sm:text-5xl">Yostina</h2>
             <p className="mt-4 text-ink-soft">
               {ar
                 ? "أنا يوستينا، ببدأ كل قطعة بقصة عن حد. بشتغل الصلصال بإيدي، وبحط في كل تفصيلة حاجة تخص الشخص اللي هياخدها — عشان لما يفتحها يحس إنها اتعملت ليه هو بالذات."
                 : "I'm Yostina. Every piece starts with a story about someone. I shape the clay by hand and hide a detail of them in it — so when they open it, it feels made for them and no one else."}
             </p>
-            <Link to="/story" className="mt-6 inline-flex items-center gap-2 rounded-full border-2 border-ink px-6 py-3 font-bold hover:bg-ink hover:text-cream">
+            <Link
+              to="/story"
+              className="mt-6 inline-flex items-center gap-2 rounded-full border-2 border-ink px-6 py-3 font-bold hover:bg-ink hover:text-cream"
+            >
               {t("nav.story")} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
