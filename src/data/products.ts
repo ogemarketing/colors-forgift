@@ -4,7 +4,7 @@
 export type Recipient = "bestfriend" | "sister" | "mom" | "partner" | "teacher" | "coworker" | "someone";
 export type Vibe = "cute" | "funny" | "artistic" | "cozy" | "colorful" | "minimal" | "chaotic";
 export type Occasion = "birthday" | "graduation" | "thankyou" | "justbecause" | "friendship" | "special";
-export type Category = "mugs" | "jewelry" | "cardecor" | "textile" | "apparel";
+export type Category = string;
 
 export type Product = {
   id: string;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { products as seedProducts, type Product } from "@/data/products";
+import { getCloud, startCloud } from "@/lib/cloud";
 
 const CATALOG_KEY = "colors.catalog.v1";
 const CART_KEY = "colors.cart.v1";
@@ -28,6 +29,11 @@ export function loadCatalog(): Product[] {
   const extra = read<Product[]>(CATALOG_KEY, []);
   const byId = new Map(seedProducts.map((p) => [p.id, p]));
   for (const p of extra) byId.set(p.id, p);
+  // founder changes saved in the backend win over the built-in catalogue
+  for (const row of getCloud().products) {
+    if (row.archived) byId.delete(row.id);
+    else byId.set(row.id, row.product);
+  }
   return Array.from(byId.values());
 }
 
@@ -42,6 +48,7 @@ export function customProducts(): Product[] {
 export function useCatalog(): Product[] {
   const [list, setList] = useState<Product[]>(seedProducts);
   useEffect(() => {
+    startCloud();
     const sync = () => setList(loadCatalog());
     sync();
     window.addEventListener("colors:store", sync);

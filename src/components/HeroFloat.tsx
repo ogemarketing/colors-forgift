@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { site } from "@/data/site";
+import { useHeroOverrides } from "@/lib/cloud";
 
 /**
  * Floating video windows around the Colors logo. Every window is the same size,
@@ -168,6 +169,7 @@ export function HeroFloat() {
   const { lang } = useLang();
   const isMobile = useIsMobile();
   const ar = lang === "ar";
+  const heroSrc = useHeroOverrides();
   const stageRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const scrollRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -213,6 +215,7 @@ export function HeroFloat() {
           ty = (dy / (d || 1)) * f;
         }
         const s = state[k];
+        if (!s) return;
         s.vx += (tx - s.x) * 0.06;
         s.vy += (ty - s.y) * 0.06;
         s.vx *= 0.82;
@@ -353,7 +356,8 @@ export function HeroFloat() {
                     }}
                   >
                     <video
-                      src={w.src}
+                      key={heroSrc[w.i] ?? w.src}
+                      src={heroSrc[w.i] ?? w.src}
                       muted
                       loop
                       autoPlay

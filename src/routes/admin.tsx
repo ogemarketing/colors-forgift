@@ -1,132 +1,475 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import type { Session } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
 import { useLang, tagLabels, label } from "@/lib/i18n";
-import { customProducts, saveCustomProducts } from "@/lib/store";
-import type { Product, Category, Recipient, Vibe, Occasion } from "@/data/products";
+import { useCatalog } from "@/lib/store";
+import { allCategories, BUCKET, HERO_SLOTS, publicUrl, refreshCloud, useCloud } from "@/lib/cloud";
+import { ensureFounderBucket, requestFounderAccess } from "@/lib/founder.functions";
+import type { Product, Recipient, Vibe, Occasion } from "@/data/products";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Product Admin — Colors" },
-      { name: "description", content: "Add and manage Colors handmade products without touching code." },
-      { property: "og:title", content: "Product Admin — Colors" },
-      { property: "og:description", content: "Manage the Colors catalogue." },
+      { title: "Founder dashboard — Colors" },
+      { name: "description", content: "Colors founder dashboard." },
       { name: "robots", content: "noindex" },
     ],
   }),
   component: AdminPage,
 });
 
-const empty = (): Product => ({
-  id: `c${Date.now()}`,
-  name: "",
-  nameAr: "",
-  desc: "",
-  descAr: "",
-  price: 0,
-  images: [],
-  cat: "mugs",
-  recipients: [],
-  vibes: [],
-  occasions: [],
-  personalizable: true,
-  featured: false,
-  isNew: true,
-  limited: false,
-});
+const field =
+  "mt-1 w-full rounded-2xl border-2 border-ink/15 bg-card px-4 py-2.5 text-sm outline-none focus:border-ink";
+const btn = "rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-cream disabled:opacity-50";
+const btn2 = "rounded-full border-2 border-ink px-5 py-2.5 text-sm font-bold disabled:opacity-50";
+const lbl = "text-xs font-bold uppercase tracking-wider text-ink-soft";
+
+type Gate = "loading" | "out" | "setup" | "denied" | "founder";
 
 function AdminPage() {
-  const { lang } = useLang();
-  const ar = lang === "ar";
-  const [list, setList] = useState<Product[]>([]);
-  const [draft, setDraft] = useState<Product>(empty);
-  const [imageText, setImageText] = useState("");
+  const [gate, setGate] = useState<Gate>("loading");
+  const [session, setSession] = useState<Session | null>(null);
 
-  useEffect(() => setList(customProducts()), []);
-
-  const persist = (next: Product[]) => {
-    setList(next);
-    saveCustomProducts(next);
-  };
-
-  const toggleIn = <K extends "recipients" | "vibes" | "occasions">(key: K, v: string) =>
-    setDraft((d) => {
-      const arr = d[key] as string[];
-      const next = arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v];
-      return { ...d, [key]: next };
-    });
-
-  const submit = () => {
-    if (!draft.name || draft.price <= 0) return;
-    const images = imageText.split(/\n|,/).map((s) => s.trim()).filter(Boolean);
-    const product: Product = {
-      ...draft,
-      images,
-      recipients: draft.recipients as Recipient[],
-      vibes: draft.vibes as Vibe[],
-      occasions: draft.occasions as Occasion[],
+  useEffect(() => {
+    const setupMode = new URLSearchParams(window.location.search).get("setup") === "1";
+    let alive = true;
+    const evaluate = async (s: Session | null, recovery = false) => {
+      if (!alive) return;
+      setSession(s);
+      if (!s) return setGate("out");
+      if (recovery || setupMode) return setGate("setup");
+      const { data } = await supabase.rpc("is_founder", { _user_id: s.user.id });
+      if (alive) setGate(data ? "founder" : "denied");
     };
-    persist([...list.filter((p) => p.id !== product.id), product]);
-    setDraft(empty());
-    setImageText("");
+    void supabase.auth.getSession().then(({ data }) => evaluate(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === "PASSWORD_RECOVERY") void evaluate(s, true);
+      else if (event === "SIGNED_OUT") void evaluate(null);
+      else if (event === "SIGNED_IN") setTimeout(() => void evaluate(s), 0);
+    });
+    return () => {
+      alive = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+      {gate === "loading" && <p className="text-ink-soft">…</p>}
+      {gate === "out" && <SignIn />}
+      {gate === "setup" && (
+        <SetPassword
+          onDone={() => {
+            window.history.replaceState(null, "", "/admin");
+            setGate("founder");
+          }}
+        />
+      )}
+      {gate === "denied" && (
+        <div>
+          <h1 className="display-huge text-3xl">Founder access only</h1>
+          <p className="mt-3 text-ink-soft">This account is not the Colors founder account.</p>
+          <button className={`${btn2} mt-6`} onClick={() => supabase.auth.signOut()}>
+            Sign out
+          </button>
+        </div>
+      )}
+      {gate === "founder" && session && <Dashboard />}
+    </div>
+  );
+}
+
+function SignIn() {
+  const send = useServerFn(requestFounderAccess);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const login = async () => {
+    setBusy(true);
+    setMsg("");
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (error) setMsg("Wrong email or password.");
+    setBusy(false);
+  };
+  const link = async () => {
+    setBusy(true);
+    await send({ data: { origin: window.location.origin } });
+    setMsg(
+      "If this is the founder account, a secure link was sent to its email. Open it to set your password.",
+    );
+    setBusy(false);
   };
 
-  const field = "mt-1 w-full rounded-2xl border-2 border-ink/15 bg-card px-4 py-2.5 text-sm outline-none focus:border-ink";
+  return (
+    <div className="mx-auto max-w-md">
+      <h1 className="display-huge text-4xl">Founder sign in</h1>
+      <label className={`${lbl} mt-6 block`}>
+        Email
+        <input
+          className={field}
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="username"
+        />
+      </label>
+      <label className={`${lbl} mt-4 block`}>
+        Password
+        <input
+          className={field}
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
+        />
+      </label>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <button className={btn} disabled={busy || !email || !password} onClick={login}>
+          Sign in
+        </button>
+        <button className={btn2} disabled={busy} onClick={link}>
+          First time or forgot password? Email me a secure link
+        </button>
+      </div>
+      {msg && <p className="mt-4 text-sm text-ink-soft">{msg}</p>}
+    </div>
+  );
+}
+
+function SetPassword({ onDone }: { onDone: () => void }) {
+  const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [msg, setMsg] = useState("");
+  const save = async () => {
+    if (pw.length < 10) return setMsg("Use at least 10 characters.");
+    if (pw !== pw2) return setMsg("The two passwords don't match.");
+    const { error } = await supabase.auth.updateUser({ password: pw });
+    if (error) return setMsg(error.message);
+    onDone();
+  };
+  return (
+    <div className="mx-auto max-w-md">
+      <h1 className="display-huge text-4xl">Set your password</h1>
+      <p className="mt-3 text-ink-soft">Choose your own password. Only you will know it.</p>
+      <label className={`${lbl} mt-6 block`}>
+        New password
+        <input
+          className={field}
+          type="password"
+          value={pw}
+          onChange={(e) => setPw(e.target.value)}
+          autoComplete="new-password"
+        />
+      </label>
+      <label className={`${lbl} mt-4 block`}>
+        Repeat it
+        <input
+          className={field}
+          type="password"
+          value={pw2}
+          onChange={(e) => setPw2(e.target.value)}
+          autoComplete="new-password"
+        />
+      </label>
+      <button className={`${btn} mt-5`} onClick={save}>
+        Save password
+      </button>
+      {msg && <p className="mt-4 text-sm text-orange">{msg}</p>}
+    </div>
+  );
+}
+
+type Tab = "products" | "categories" | "hero";
+
+function Dashboard() {
+  const [tab, setTab] = useState<Tab>("products");
+  const tabs: [Tab, string][] = [
+    ["products", "Products"],
+    ["categories", "Categories"],
+    ["hero", "Hero videos"],
+  ];
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="display-huge text-4xl sm:text-5xl">Founder dashboard</h1>
+        <button className={btn2} onClick={() => supabase.auth.signOut()}>
+          Sign out
+        </button>
+      </div>
+      <div className="mt-6 flex flex-wrap gap-2">
+        {tabs.map(([k, n]) => (
+          <button
+            key={k}
+            onClick={() => setTab(k)}
+            className={`rounded-full border-2 px-5 py-2 text-sm font-bold ${tab === k ? "border-ink bg-ink text-cream" : "border-ink/20"}`}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+      <div className="mt-8">
+        {tab === "products" && <Products />}
+        {tab === "categories" && <Categories />}
+        {tab === "hero" && <Hero />}
+      </div>
+    </div>
+  );
+}
+
+async function uploadTo(path: string, file: File): Promise<string> {
+  const { error } = await supabase.storage
+    .from(BUCKET)
+    .upload(path, file, { upsert: true, contentType: file.type });
+  if (!error) return path;
+  throw new Error(error.message);
+}
+
+/** upload that creates the media bucket on first use */
+function useUploader() {
+  const ensure = useServerFn(ensureFounderBucket);
+  return async (path: string, file: File) => {
+    try {
+      return await uploadTo(path, file);
+    } catch (e) {
+      if (!/bucket/i.test(String((e as Error).message))) throw e;
+      await ensure();
+      return uploadTo(path, file);
+    }
+  };
+}
+
+function Status({ s }: { s: string }) {
+  return s ? (
+    <p className={`mt-3 text-sm ${s.startsWith("Saved") ? "text-ink-soft" : "text-orange"}`}>{s}</p>
+  ) : null;
+}
+
+function Products() {
+  const { lang } = useLang();
+  const catalog = useCatalog();
+  useCloud();
+  const upload = useUploader();
+  const cats = allCategories();
+  const [status, setStatus] = useState("");
+  const [prices, setPrices] = useState<Record<string, string>>({});
+  const blank = () => ({
+    name: "",
+    nameAr: "",
+    desc: "",
+    descAr: "",
+    price: "",
+    cat: cats[0]?.key ?? "mugs",
+    files: [] as File[],
+    recipients: [] as string[],
+    vibes: [] as string[],
+    occasions: [] as string[],
+    personalizable: true,
+    featured: false,
+    isNew: true,
+  });
+  const [draft, setDraft] = useState(blank);
+
+  const savePrice = async (p: Product) => {
+    const price = Number(prices[p.id]);
+    if (!Number.isFinite(price) || price <= 0) return setStatus("Enter a price above 0.");
+    const { error } = await supabase
+      .from("catalog_products")
+      .upsert({ product_id: p.id, data: { ...p, price }, updated_at: new Date().toISOString() });
+    if (error) return setStatus(`Not saved: ${error.message}`);
+    await refreshCloud();
+    setPrices((x) => {
+      const n = { ...x };
+      delete n[p.id];
+      return n;
+    });
+    setStatus(`Saved: ${p.name} is now ${price} EGP.`);
+  };
+
+  const hide = async (p: Product) => {
+    if (!window.confirm(`Hide "${p.name}" from the site?`)) return;
+    const { error } = await supabase.from("catalog_products").upsert({
+      product_id: p.id,
+      data: p,
+      is_archived: true,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) return setStatus(`Not saved: ${error.message}`);
+    await refreshCloud();
+    setStatus(`Saved: ${p.name} is hidden.`);
+  };
+
+  const add = async () => {
+    const price = Number(draft.price);
+    if (!draft.name || !price) return setStatus("Name and price are required.");
+    try {
+      const id = `c${Date.now()}`;
+      const images: string[] = [];
+      for (const f of draft.files)
+        images.push(
+          await upload(
+            `products/${id}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`,
+            f,
+          ),
+        );
+      const product: Product = {
+        id,
+        name: draft.name,
+        nameAr: draft.nameAr || draft.name,
+        desc: draft.desc,
+        descAr: draft.descAr || draft.desc,
+        price,
+        images,
+        cat: draft.cat,
+        recipients: draft.recipients as Recipient[],
+        vibes: draft.vibes as Vibe[],
+        occasions: draft.occasions as Occasion[],
+        personalizable: draft.personalizable,
+        featured: draft.featured,
+        isNew: draft.isNew,
+      };
+      const { error } = await supabase
+        .from("catalog_products")
+        .insert({ product_id: id, data: product, sort_order: 0 });
+      if (error) throw new Error(error.message);
+      await refreshCloud();
+      setDraft(blank());
+      setStatus(`Saved: ${product.name} added.`);
+    } catch (e) {
+      setStatus(`Not saved: ${(e as Error).message}`);
+    }
+  };
+
+  const toggle = (k: "recipients" | "vibes" | "occasions", v: string) =>
+    setDraft((d) => ({ ...d, [k]: d[k].includes(v) ? d[k].filter((x) => x !== v) : [...d[k], v] }));
   const chip = (on: boolean) =>
     `rounded-full border px-3 py-1 text-xs font-semibold ${on ? "border-ink bg-ink text-cream" : "border-ink/20"}`;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-      <h1 className="display-huge text-4xl sm:text-5xl">{ar ? "إدارة المنتجات" : "Product admin"}</h1>
-      <p className="mt-3 text-ink-soft">
-        {ar
-          ? "ضيف منتج جديد من غير ما تلمس كود. بيتحفظ على المتصفح ده."
-          : "Add products without touching code. Saved in this browser."}
-      </p>
+    <div>
+      <Status s={status} />
+      <h2 className="mt-2 font-display text-2xl">Edit prices ({catalog.length} products)</h2>
+      <ul className="mt-4 divide-y divide-ink/10 rounded-3xl border-2 border-ink/10">
+        {catalog.map((p) => (
+          <li key={p.id} className="flex flex-wrap items-center gap-3 p-4">
+            {p.images[0] && (
+              <img src={p.images[0]} alt="" className="h-12 w-12 rounded-xl object-cover" />
+            )}
+            <div className="min-w-[10rem] flex-1">
+              <p className="font-semibold">{p.name}</p>
+              <p className="text-xs text-ink-soft">{label("category", p.cat, lang)}</p>
+            </div>
+            <input
+              className="w-28 rounded-2xl border-2 border-ink/15 bg-card px-3 py-2 text-sm"
+              type="number"
+              min={1}
+              value={prices[p.id] ?? String(p.price)}
+              onChange={(e) => setPrices({ ...prices, [p.id]: e.target.value })}
+              aria-label={`Price of ${p.name}`}
+            />
+            <span className="text-xs text-ink-soft">EGP</span>
+            <button
+              className={btn}
+              disabled={prices[p.id] === undefined || Number(prices[p.id]) === p.price}
+              onClick={() => savePrice(p)}
+            >
+              Save
+            </button>
+            <button className={btn2} onClick={() => hide(p)}>
+              Hide
+            </button>
+          </li>
+        ))}
+      </ul>
 
-      <div className="mt-8 grid gap-4 rounded-3xl border-2 border-ink/10 bg-card p-6 md:grid-cols-2">
-        <label className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+      <h2 className="mt-12 font-display text-2xl">Add a new product</h2>
+      <div className="mt-4 grid gap-4 rounded-3xl border-2 border-ink/10 bg-card p-6 md:grid-cols-2">
+        <label className={lbl}>
           Name (EN)
-          <input className={field} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+          <input
+            className={field}
+            value={draft.name}
+            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+          />
         </label>
-        <label className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+        <label className={lbl}>
           الاسم (AR)
-          <input className={field} dir="rtl" value={draft.nameAr} onChange={(e) => setDraft({ ...draft, nameAr: e.target.value })} />
+          <input
+            className={field}
+            dir="rtl"
+            value={draft.nameAr}
+            onChange={(e) => setDraft({ ...draft, nameAr: e.target.value })}
+          />
         </label>
-        <label className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+        <label className={lbl}>
           Description (EN)
-          <textarea className={field} rows={3} value={draft.desc} onChange={(e) => setDraft({ ...draft, desc: e.target.value })} />
+          <textarea
+            className={field}
+            rows={3}
+            value={draft.desc}
+            onChange={(e) => setDraft({ ...draft, desc: e.target.value })}
+          />
         </label>
-        <label className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+        <label className={lbl}>
           الوصف (AR)
-          <textarea className={field} dir="rtl" rows={3} value={draft.descAr} onChange={(e) => setDraft({ ...draft, descAr: e.target.value })} />
+          <textarea
+            className={field}
+            dir="rtl"
+            rows={3}
+            value={draft.descAr}
+            onChange={(e) => setDraft({ ...draft, descAr: e.target.value })}
+          />
         </label>
-        <label className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+        <label className={lbl}>
           Price (EGP)
-          <input className={field} type="number" min={0} value={draft.price || ""} onChange={(e) => setDraft({ ...draft, price: Number(e.target.value) })} />
+          <input
+            className={field}
+            type="number"
+            min={1}
+            value={draft.price}
+            onChange={(e) => setDraft({ ...draft, price: e.target.value })}
+          />
         </label>
-        <label className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+        <label className={lbl}>
           Category
-          <select className={field} value={draft.cat} onChange={(e) => setDraft({ ...draft, cat: e.target.value as Category })}>
-            {Object.keys(tagLabels.category).map((c) => (
-              <option key={c} value={c}>{label("category", c, lang)}</option>
+          <select
+            className={field}
+            value={draft.cat}
+            onChange={(e) => setDraft({ ...draft, cat: e.target.value })}
+          >
+            {cats.map((c) => (
+              <option key={c.key} value={c.key}>
+                {c.en}
+              </option>
             ))}
           </select>
         </label>
-        <label className="text-xs font-bold uppercase tracking-wider text-ink-soft md:col-span-2">
-          Image URLs (one per line)
-          <textarea className={field} rows={2} value={imageText} onChange={(e) => setImageText(e.target.value)} />
+        <label className={`${lbl} md:col-span-2`}>
+          Photos
+          <input
+            className={field}
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(e) => setDraft({ ...draft, files: Array.from(e.target.files ?? []) })}
+          />
         </label>
-
         {(["recipients", "vibes", "occasions"] as const).map((key) => {
           const group = key === "recipients" ? "recipient" : key === "vibes" ? "vibe" : "occasion";
           return (
             <div key={key} className="md:col-span-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">{group}</p>
+              <p className={lbl}>{group}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {Object.keys(tagLabels[group]).map((o) => (
-                  <button key={o} type="button" onClick={() => toggleIn(key, o)} className={chip((draft[key] as string[]).includes(o))}>
+                  <button
+                    key={o}
+                    type="button"
+                    onClick={() => toggle(key, o)}
+                    className={chip(draft[key].includes(o))}
+                  >
                     {label(group, o, lang)}
                   </button>
                 ))}
@@ -134,36 +477,213 @@ function AdminPage() {
             </div>
           );
         })}
-
         <div className="flex flex-wrap gap-4 md:col-span-2">
-          {(["personalizable", "featured", "isNew", "limited"] as const).map((k) => (
+          {(["personalizable", "featured", "isNew"] as const).map((k) => (
             <label key={k} className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={!!draft[k]} onChange={(e) => setDraft({ ...draft, [k]: e.target.checked })} />
+              <input
+                type="checkbox"
+                checked={draft[k]}
+                onChange={(e) => setDraft({ ...draft, [k]: e.target.checked })}
+              />
               {k}
             </label>
           ))}
         </div>
-
-        <button onClick={submit} className="rounded-full bg-ink px-6 py-3 text-sm font-bold text-cream md:col-span-2">
-          {ar ? "حفظ المنتج" : "Save product"}
+        <button className={`${btn} md:col-span-2`} onClick={add}>
+          Add product
         </button>
       </div>
+    </div>
+  );
+}
 
-      <h2 className="mt-12 font-display text-2xl">{ar ? "المنتجات المضافة" : "Added products"} ({list.length})</h2>
-      <ul className="mt-4 divide-y divide-ink/10 rounded-3xl border-2 border-ink/10">
-        {list.length === 0 && <li className="p-6 text-sm text-ink-soft">{ar ? "لسه مفيش." : "None yet."}</li>}
-        {list.map((p) => (
-          <li key={p.id} className="flex items-center gap-4 p-4">
-            {p.images[0] && <img src={p.images[0]} alt="" className="h-12 w-12 rounded-xl object-cover" />}
-            <div className="flex-1">
-              <p className="font-semibold">{p.name}</p>
-              <p className="text-xs text-ink-soft">{p.price} EGP · {label("category", p.cat, lang)}</p>
-            </div>
-            <button onClick={() => persist(list.filter((x) => x.id !== p.id))} aria-label="Delete" className="rounded-full p-2 text-orange hover:bg-ink/5">
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </li>
-        ))}
+function Categories() {
+  useCloud();
+  const cats = allCategories();
+  const [status, setStatus] = useState("");
+  const [edit, setEdit] = useState<Record<string, { en: string; ar: string }>>({});
+  const [nw, setNw] = useState({ en: "", ar: "" });
+
+  const save = async (key: string, en: string, ar: string) => {
+    const { error } = await supabase
+      .from("product_categories")
+      .upsert({ category_key: key, data: { en, ar }, updated_at: new Date().toISOString() });
+    if (error) return setStatus(`Not saved: ${error.message}`);
+    await refreshCloud();
+    setEdit((x) => {
+      const n = { ...x };
+      delete n[key];
+      return n;
+    });
+    setStatus(`Saved: ${en}.`);
+  };
+
+  const addNew = async () => {
+    const key =
+      nw.en
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || `cat-${Date.now()}`;
+    if (!nw.en.trim()) return setStatus("Enter a category name.");
+    if (cats.some((c) => c.key === key)) return setStatus("That category already exists.");
+    await save(key, nw.en.trim(), nw.ar.trim() || nw.en.trim());
+    setNw({ en: "", ar: "" });
+  };
+
+  return (
+    <div>
+      <Status s={status} />
+      <ul className="mt-2 divide-y divide-ink/10 rounded-3xl border-2 border-ink/10">
+        {cats.map((c) => {
+          const e = edit[c.key] ?? { en: c.en, ar: c.ar };
+          return (
+            <li key={c.key} className="flex flex-wrap items-center gap-3 p-4">
+              <input
+                className="min-w-[10rem] flex-1 rounded-2xl border-2 border-ink/15 bg-card px-3 py-2 text-sm"
+                value={e.en}
+                onChange={(x) => setEdit({ ...edit, [c.key]: { ...e, en: x.target.value } })}
+                aria-label="English name"
+              />
+              <input
+                className="min-w-[10rem] flex-1 rounded-2xl border-2 border-ink/15 bg-card px-3 py-2 text-sm"
+                dir="rtl"
+                value={e.ar}
+                onChange={(x) => setEdit({ ...edit, [c.key]: { ...e, ar: x.target.value } })}
+                aria-label="Arabic name"
+              />
+              <button
+                className={btn}
+                disabled={!edit[c.key] || !e.en.trim()}
+                onClick={() => save(c.key, e.en.trim(), e.ar.trim() || e.en.trim())}
+              >
+                Save
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <h2 className="mt-10 font-display text-2xl">Add a category</h2>
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <label className={lbl}>
+          Name (EN)
+          <input
+            className={field}
+            value={nw.en}
+            onChange={(e) => setNw({ ...nw, en: e.target.value })}
+          />
+        </label>
+        <label className={lbl}>
+          الاسم (AR)
+          <input
+            className={field}
+            dir="rtl"
+            value={nw.ar}
+            onChange={(e) => setNw({ ...nw, ar: e.target.value })}
+          />
+        </label>
+        <button className={btn} onClick={addNew}>
+          Add category
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Hero() {
+  const { heroes } = useCloud();
+  const upload = useUploader();
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState<number | null>(null);
+  const bySlot = useMemo(() => new Map(heroes.map((h) => [h.slot, h])), [heroes]);
+
+  const swap = async (slot: number, file: File) => {
+    if (!/^video\/(mp4|webm|quicktime)$/.test(file.type))
+      return setStatus("Pick an mp4 or webm video.");
+    setBusy(slot);
+    setStatus("");
+    try {
+      const ext = file.type === "video/webm" ? "webm" : "mp4";
+      const path = await upload(`hero/slot${slot}-${Date.now()}.${ext}`, file);
+      const old = bySlot.get(slot);
+      const { error } = await supabase.from("hero_videos").insert({
+        storage_path: path,
+        data: { slot, label: HERO_SLOTS[slot] },
+        sort_order: slot,
+        is_enabled: true,
+        show_in_hero: true,
+      });
+      if (error) throw new Error(error.message);
+      if (old) {
+        await supabase.from("hero_videos").delete().eq("id", old.id);
+        await supabase.storage.from(BUCKET).remove([old.path]);
+      }
+      await refreshCloud();
+      setStatus(`Saved: ${HERO_SLOTS[slot]} video swapped.`);
+    } catch (e) {
+      setStatus(`Not saved: ${(e as Error).message}`);
+    }
+    setBusy(null);
+  };
+
+  const reset = async (slot: number) => {
+    const old = bySlot.get(slot);
+    if (!old) return;
+    await supabase.from("hero_videos").delete().eq("id", old.id);
+    await supabase.storage.from(BUCKET).remove([old.path]);
+    await refreshCloud();
+    setStatus(`Saved: ${HERO_SLOTS[slot]} is back to the original video.`);
+  };
+
+  return (
+    <div>
+      <p className="text-ink-soft">
+        Each window on the homepage hero has a slot. Pick a new video to swap it. Keep clips short,
+        mp4 or webm.
+      </p>
+      <Status s={status} />
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+        {HERO_SLOTS.map((name, slot) => {
+          const h = bySlot.get(slot);
+          return (
+            <li key={slot} className="rounded-3xl border-2 border-ink/10 p-4">
+              <p className="font-semibold">
+                {slot + 1}. {name}
+              </p>
+              <p className="text-xs text-ink-soft">{h ? "Custom video" : "Original video"}</p>
+              {h && (
+                <video
+                  className="mt-3 aspect-video w-full rounded-2xl object-cover"
+                  src={publicUrl(h.path)}
+                  muted
+                  loop
+                  playsInline
+                  autoPlay
+                />
+              )}
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <label className={`${btn} cursor-pointer ${busy === slot ? "opacity-50" : ""}`}>
+                  {busy === slot ? "Uploading…" : "Swap video"}
+                  <input
+                    type="file"
+                    accept="video/mp4,video/webm"
+                    className="hidden"
+                    disabled={busy !== null}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void swap(slot, f);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                {h && (
+                  <button className={btn2} onClick={() => reset(slot)}>
+                    Use original
+                  </button>
+                )}
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
