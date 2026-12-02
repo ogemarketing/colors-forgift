@@ -16,21 +16,22 @@ export type Database = {
     Tables: {
       catalog_products: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           is_archived: boolean
           product_id: string
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          data: Json
+          data: NonNullable<Json>
           is_archived?: boolean
           product_id: string
           sort_order?: number
           updated_at?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           is_archived?: boolean
           product_id?: string
           sort_order?: number
@@ -42,21 +43,22 @@ export type Database = {
         Row: {
           avatar_path: string | null
           display_name: string
-          preferences: Json
+          preferences: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_path?: string | null
           display_name?: string
-          preferences?: Json
+          preferences?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
           avatar_path?: string | null
           display_name?: string
-          preferences?: Json
+          preferences?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -64,7 +66,7 @@ export type Database = {
       }
       hero_videos: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           is_enabled: boolean
           show_in_hero: boolean
@@ -72,8 +74,9 @@ export type Database = {
           storage_path: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          data: Json
+          data: NonNullable<Json>
           id?: string
           is_enabled?: boolean
           show_in_hero?: boolean
@@ -82,7 +85,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           is_enabled?: boolean
           show_in_hero?: boolean
@@ -106,6 +109,7 @@ export type Database = {
           status: Database["public"]["Enums"]["insta_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           caption?: string | null
           category?: Database["public"]["Enums"]["insta_category"]
@@ -137,21 +141,22 @@ export type Database = {
       product_categories: {
         Row: {
           category_key: string
-          data: Json
+          data: NonNullable<Json>
           is_visible: boolean
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_key: string
-          data: Json
+          data: NonNullable<Json>
           is_visible?: boolean
           sort_order?: number
           updated_at?: string
         }
         Update: {
           category_key?: string
-          data?: Json
+          data?: NonNullable<Json>
           is_visible?: boolean
           sort_order?: number
           updated_at?: string
@@ -160,7 +165,7 @@ export type Database = {
       }
       seasonal_campaigns: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           ends_at: string | null
           feature_home: boolean
           id: string
@@ -169,8 +174,9 @@ export type Database = {
           starts_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          data: Json
+          data: NonNullable<Json>
           ends_at?: string | null
           feature_home?: boolean
           id?: string
@@ -180,7 +186,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           ends_at?: string | null
           feature_home?: boolean
           id?: string
@@ -198,6 +204,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -214,17 +221,18 @@ export type Database = {
       }
       website_settings: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           setting_key: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          data: Json
+          data: NonNullable<Json>
           setting_key: string
           updated_at?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           setting_key?: string
           updated_at?: string
         }
