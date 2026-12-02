@@ -169,6 +169,9 @@ export function HeroFloat() {
   const isMobile = useIsMobile();
   const ar = lang === "ar";
   const stageRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const scrollRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const centreRef = useRef<HTMLDivElement>(null);
   const winRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [bumped, setBumped] = useState<number | null>(null);
 
@@ -231,119 +234,176 @@ export function HeroFloat() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMobile]);
 
+  // scroll: hero stays pinned while windows drift apart, tilt and scale at different speeds
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const SPEED = [1, 1.45, 0.7, 1.2, 0.9, 0.6, 1.1];
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      const wrap = wrapRef.current;
+      if (!wrap) return;
+      const r = wrap.getBoundingClientRect();
+      const travel = Math.max(1, r.height - window.innerHeight + 72);
+      const p = Math.min(1, Math.max(0, -r.top / travel));
+      const k = isMobile ? 0.55 : 1;
+      list.forEach((w) => {
+        const el = scrollRefs.current[w.i];
+        if (!el) return;
+        const sp = SPEED[w.i] ?? 1;
+        const cx = ((isMobile ? w.mx : w.x) - 50) / 50;
+        const cy = ((isMobile ? w.my : w.y) - 50) / 50;
+        const tx = cx * sp * 260 * p * k;
+        const ty = (cy * sp * 160 - sp * 90) * p * k;
+        const rot = (w.i % 2 ? 1 : -1) * sp * 16 * p;
+        const sc = 1 + 0.16 * sp * p;
+        el.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        el.style.opacity = String(1 - 0.45 * p * p);
+      });
+      const c = centreRef.current;
+      if (c) {
+        c.style.transform = `translateY(${(-40 * p).toFixed(1)}px) scale(${(1 - 0.14 * p).toFixed(3)}) rotate(${(-3 * p).toFixed(2)}deg)`;
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    apply();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMobile]);
+
   const bump = (i: number) => {
     setBumped(null);
     requestAnimationFrame(() => setBumped(i));
   };
 
   return (
-    <section
-      className="relative isolate flex min-h-[600px] items-center justify-center overflow-hidden bg-cream"
-      style={{ height: "calc(100svh - 4.5rem)" }}
-      aria-label="Colors"
-    >
-      <style>{CSS}</style>
-      <div
-        className="pointer-events-none absolute -start-40 -top-40 h-[34rem] w-[34rem] rounded-full opacity-30 blur-3xl"
-        style={{ background: "var(--gradient-logo)" }}
-        aria-hidden="true"
-      />
-
-      {/* windows */}
-      <div
-        ref={stageRef}
-        className="absolute inset-0"
-        style={{
-          ["--hf-w" as string]: isMobile ? "min(46vw, 210px)" : "clamp(220px, 21vw, 380px)",
-        }}
+    <div ref={wrapRef} className="relative" style={{ height: "calc((100svh - 4.5rem) * 1.7)" }}>
+      <section
+        className="sticky isolate flex min-h-[600px] items-center justify-center overflow-hidden bg-cream"
+        style={{ height: "calc(100svh - 4.5rem)", top: "4.5rem" }}
+        aria-label="Colors"
       >
-        {list.map((w) => (
-          <div
-            key={w.i}
-            ref={(el) => {
-              winRefs.current[w.i] = el;
-            }}
-            className="hf-win"
-            style={{
-              left: `${isMobile ? w.mx : w.x}%`,
-              top: `${isMobile ? w.my : w.y}%`,
-              transform: "translate(-50%,-50%)",
-              zIndex: w.special ? 3 : 2,
-            }}
-          >
+        <style>{CSS}</style>
+        <div
+          className="pointer-events-none absolute -start-40 -top-40 h-[34rem] w-[34rem] rounded-full opacity-30 blur-3xl"
+          style={{ background: "var(--gradient-logo)" }}
+          aria-hidden="true"
+        />
+
+        {/* windows */}
+        <div
+          ref={stageRef}
+          className="absolute inset-0"
+          style={{
+            ["--hf-w" as string]: isMobile ? "min(46vw, 210px)" : "clamp(220px, 21vw, 380px)",
+          }}
+        >
+          {list.map((w) => (
             <div
-              className={`hf-mid ${w.float}`}
+              key={w.i}
+              ref={(el) => {
+                winRefs.current[w.i] = el;
+              }}
+              className="hf-win"
               style={{
-                ["--hf-dur" as string]: `${w.dur}s`,
-                ["--hf-fd" as string]: `${-w.delay * 6}s`,
+                left: `${isMobile ? w.mx : w.x}%`,
+                top: `${isMobile ? w.my : w.y}%`,
+                transform: "translate(-50%,-50%)",
+                zIndex: w.special ? 3 : 2,
               }}
             >
-              {w.special && (
-                <>
-                  <Cloud />
-                  <Sparkle className="-end-3 -top-6" />
-                  <Sparkle className="-start-4 bottom-0 !text-orange" />
-                </>
-              )}
               <div
-                className={`hf-frame ${bumped === w.i ? "bump" : ""}`}
-                style={{
-                  ["--hf-rot" as string]: `${w.rot}deg`,
-                  ["--hf-pd" as string]: `${0.2 + w.delay}s`,
-                  ["--hf-sd" as string]: `${w.delay * 4}s`,
+                ref={(el) => {
+                  scrollRefs.current[w.i] = el;
                 }}
-                onPointerDown={() => bump(w.i)}
-                onAnimationEnd={(e) => {
-                  if (e.animationName === "hf-bump") setBumped(null);
-                }}
+                className="will-change-transform"
               >
-                <video
-                  src={w.src}
-                  muted
-                  loop
-                  autoPlay
-                  playsInline
-                  preload="auto"
-                  disablePictureInPicture
-                  controls={false}
-                  aria-hidden="true"
-                />
+                <div
+                  className={`hf-mid ${w.float}`}
+                  style={{
+                    ["--hf-dur" as string]: `${w.dur}s`,
+                    ["--hf-fd" as string]: `${-w.delay * 6}s`,
+                  }}
+                >
+                  {w.special && (
+                    <>
+                      <Cloud />
+                      <Sparkle className="-end-3 -top-6" />
+                      <Sparkle className="-start-4 bottom-0 !text-orange" />
+                    </>
+                  )}
+                  <div
+                    className={`hf-frame ${bumped === w.i ? "bump" : ""}`}
+                    style={{
+                      ["--hf-rot" as string]: `${w.rot}deg`,
+                      ["--hf-pd" as string]: `${0.2 + w.delay}s`,
+                      ["--hf-sd" as string]: `${w.delay * 4}s`,
+                    }}
+                    onPointerDown={() => bump(w.i)}
+                    onAnimationEnd={(e) => {
+                      if (e.animationName === "hf-bump") setBumped(null);
+                    }}
+                  >
+                    <video
+                      src={w.src}
+                      muted
+                      loop
+                      autoPlay
+                      playsInline
+                      preload="auto"
+                      disablePictureInPicture
+                      controls={false}
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
-
-      {/* centre: the existing logo, unchanged */}
-      <div className="relative z-10 mx-auto flex max-w-md flex-col items-center px-6 text-center">
-        <img
-          src={site.logoUrl}
-          alt="Colors"
-          className="h-auto w-[min(62vw,300px)] sm:w-[300px] lg:w-[340px]"
-        />
-        <p className="mt-4 text-xs font-bold uppercase tracking-[0.3em] text-orange">
-          {ar ? "أكتر من مجرد هدية" : "More Than Gifts"}
-        </p>
-        <h1 className="mt-2 font-display text-lg leading-tight sm:text-xl">
-          {ar
-            ? "لاقي الهدية المظبوطة لكل شخص ومناسبة."
-            : "Find the perfect gift for every vibe, person and occasion."}
-        </h1>
-        <div className="mt-5 flex flex-wrap justify-center gap-3">
-          <Link
-            to="/gift-finder"
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-bold text-cream transition-transform hover:-translate-y-0.5"
-          >
-            {ar ? "دوّر على هديته" : "Find Their Gift"} <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link
-            to="/shop"
-            className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-cream/80 px-5 py-3 text-sm font-bold hover:bg-ink hover:text-cream"
-          >
-            {ar ? "اتفرج على المتجر" : "Shop Colors"}
-          </Link>
+          ))}
         </div>
-      </div>
-    </section>
+
+        {/* centre: the existing logo, unchanged */}
+        <div
+          ref={centreRef}
+          className="relative z-10 mx-auto flex max-w-md flex-col items-center px-6 text-center"
+        >
+          <img
+            src={site.logoUrl}
+            alt="Colors"
+            className="h-auto w-[min(62vw,300px)] sm:w-[300px] lg:w-[340px]"
+          />
+          <p className="mt-4 text-xs font-bold uppercase tracking-[0.3em] text-orange">
+            {ar ? "أكتر من مجرد هدية" : "More Than Gifts"}
+          </p>
+          <h1 className="mt-2 font-display text-lg leading-tight sm:text-xl">
+            {ar
+              ? "لاقي الهدية المظبوطة لكل شخص ومناسبة."
+              : "Find the perfect gift for every vibe, person and occasion."}
+          </h1>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/gift-finder"
+              className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-bold text-cream transition-transform hover:-translate-y-0.5"
+            >
+              {ar ? "دوّر على هديته" : "Find Their Gift"} <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-cream/80 px-5 py-3 text-sm font-bold hover:bg-ink hover:text-cream"
+            >
+              {ar ? "اتفرج على المتجر" : "Shop Colors"}
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
