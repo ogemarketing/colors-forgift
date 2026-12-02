@@ -49,8 +49,8 @@ function Section({ children, className = "" }: { children: React.ReactNode; clas
 
 const PIN_SEARCHES = [
   { q: "polymer clay designs", en: "Polymer clay designs", ar: "تصميمات بوليمر كلاي" },
-  { q: "medal charm ideas", en: "Medal & charm ideas", ar: "أفكار ميداليات" },
-  { q: "tote bag design ideas", en: "Designs for a tote bag", ar: "أشكال على توت باج" },
+  { q: "polymer clay medal", en: "Polymer clay medal", ar: "ميدالية بوليمر كلاي" },
+  { q: "polymer clay earrings", en: "Polymer clay earrings", ar: "أقراط بوليمر كلاي" },
   { q: "pillow design ideas", en: "Designs for a pillow", ar: "أشكال على مخدة" },
 ] as const;
 

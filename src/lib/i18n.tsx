@@ -110,8 +110,8 @@ export const dict = {
   "s.reviews": { en: "Straight from our inbox", ar: "من الرسايل اللي بتوصلنا" },
   "pin.title": { en: "Need ideas? Start on Pinterest", ar: "محتاج فكرة؟ ابدأ من Pinterest" },
   "pin.sub": {
-    en: "We collect clay, charm, tote and pillow ideas there. Tap a search, fall in love with an idea, and we'll hand-make it yours.",
-    ar: "بنجمع هناك أفكار للصلصال والميداليات والتوت باج والمخدات. دوس على أي بحث، اختار اللي يعجبك، واحنا نعملهولك بإيدنا.",
+    en: "We collect clay, earrings, medals and pillow ideas there. Tap a search, fall in love with an idea, and we'll hand-make it yours.",
+    ar: "بنجمع هناك أفكار للصلصال والأقراط والميداليات والمخدات. دوس على أي بحث، اختار اللي يعجبك، واحنا نعملهولك بإيدنا.",
   },
   "pin.cta": { en: "Search on Pinterest", ar: "دوّر على Pinterest" },
   "s.reviewsSub": {
