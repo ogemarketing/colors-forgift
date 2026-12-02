@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { Instagram, Play } from "lucide-react";
-import { listPublishedInstagramPosts } from "@/lib/instagram.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, categoryLabel, type InstaCategory, type InstaPost } from "@/lib/instagram-cms";
 import { site } from "@/data/site";
 import { useLang } from "@/lib/i18n";
@@ -17,13 +16,28 @@ export function InstagramFeed() {
   const { lang } = useLang();
   const ar = lang === "ar";
   const catalog = useCatalog();
-  const fetchPosts = useServerFn(listPublishedInstagramPosts);
   const { ref, className: rc } = useReveal();
   const [filter, setFilter] = useState<"all" | InstaCategory>("all");
 
+  // Read straight from the public table so the feed also works on the static
+  // (GitHub Pages) build, where there is no server to run a server function.
   const { data } = useQuery({
     queryKey: ["instagram-posts"],
-    queryFn: () => fetchPosts(),
+    enabled: typeof window !== "undefined",
+    queryFn: async (): Promise<InstaPost[]> => {
+      const { data, error } = await supabase
+        .from("instagram_posts")
+        .select("id, image_url, image_path, instagram_url, caption, posted_at, category, status")
+        .eq("status", "published")
+        .order("posted_at", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(60);
+      if (error) {
+        console.error("Instagram posts fetch failed", error.message);
+        return [];
+      }
+      return (data ?? []) as InstaPost[];
+    },
     staleTime: 5 * 60 * 1000,
   });
 

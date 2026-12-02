@@ -5,6 +5,7 @@ import { useLang } from "@/lib/i18n";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { site } from "@/data/site";
 import { useHeroOverrides } from "@/lib/cloud";
+import { asset } from "@/lib/asset";
 
 /**
  * Floating video windows around the Colors logo. Every window is the same size,
@@ -30,7 +31,7 @@ type Win = {
 
 const WINDOWS: Win[] = [
   {
-    src: "/videos/bunny-mirror.mp4",
+    src: asset("/videos/bunny-mirror.mp4"),
     x: 14,
     y: 25,
     mx: 27,
@@ -42,7 +43,7 @@ const WINDOWS: Win[] = [
     mobile: true,
   },
   {
-    src: "/videos/car-charm.mp4",
+    src: asset("/videos/car-charm.mp4"),
     x: 50,
     y: 12,
     mx: 73,
@@ -54,7 +55,7 @@ const WINDOWS: Win[] = [
     mobile: true,
   },
   {
-    src: "/videos/name-keychain.mp4",
+    src: asset("/videos/name-keychain.mp4"),
     x: 86,
     y: 27,
     mx: 50,
@@ -66,7 +67,7 @@ const WINDOWS: Win[] = [
     mobile: false,
   },
   {
-    src: "/videos/tote-bag.mp4",
+    src: asset("/videos/tote-bag.mp4"),
     x: 12,
     y: 63,
     mx: 27,
@@ -78,7 +79,7 @@ const WINDOWS: Win[] = [
     mobile: true,
   },
   {
-    src: "/videos/tabletop-collection.mp4",
+    src: asset("/videos/tabletop-collection.mp4"),
     x: 32,
     y: 80,
     mx: 50,
@@ -90,7 +91,7 @@ const WINDOWS: Win[] = [
     mobile: false,
   },
   {
-    src: "/videos/founder-cloud.mp4",
+    src: asset("/videos/founder-cloud.mp4"),
     x: 68,
     y: 79,
     mx: 72,
@@ -103,7 +104,7 @@ const WINDOWS: Win[] = [
     special: true,
   },
   {
-    src: "/videos/totti-pillow.mp4",
+    src: asset("/videos/totti-pillow.mp4"),
     x: 88,
     y: 61,
     mx: 50,

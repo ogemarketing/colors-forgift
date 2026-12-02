@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, Sparkles, MessageCircle, Hand } from "lucide-react";
 import { useLang, label, tagLabels } from "@/lib/i18n";
+import { asset } from "@/lib/asset";
 import { useCatalog } from "@/lib/store";
 import { site, waLink } from "@/data/site";
 import { ProductCard } from "@/components/ProductCard";
@@ -17,7 +18,7 @@ import note5 from "@/assets/note5.jpeg.asset.json";
 import note6 from "@/assets/note6.jpeg.asset.json";
 import note7 from "@/assets/note7.jpeg.asset.json";
 
-const notes = [note1, note2, note3, note4, note5, note6, note7].map((n) => n.url);
+const notes = [note1, note2, note3, note4, note5, note6, note7].map((n) => asset(n.url));
 
 export const Route = createFileRoute("/")({
   head: () => ({

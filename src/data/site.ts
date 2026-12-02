@@ -2,6 +2,7 @@
 import logo from "@/assets/wordmark.png.asset.json";
 import butterfly from "@/assets/butterfly.jpg.asset.json";
 import founder from "@/assets/founder.jpeg.asset.json";
+import { asset } from "@/lib/asset";
 
 export const site = {
   whatsappNumber: "201515953893",
@@ -13,9 +14,9 @@ export const site = {
   // Live product sync sheet carried over from the old site (publish-to-web CSV).
   sheetCsvUrl:
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vSmYxvx4a3rHiTOZjpon1uIxe8d7MdojSgE0RNY1z_4pM5E3E5gmoXk1zfv8Y2EsJFbhP2UzxnnOdyK/pub?gid=0&single=true&output=csv",
-  logoUrl: logo.url,
-  butterflyUrl: butterfly.url,
-  founderUrl: founder.url,
+  logoUrl: asset(logo.url),
+  butterflyUrl: asset(butterfly.url),
+  founderUrl: asset(founder.url),
 };
 
 export function waLink(message: string) {

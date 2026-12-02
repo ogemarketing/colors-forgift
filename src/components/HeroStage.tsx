@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Butterfly } from "@/components/Butterfly";
+import { asset } from "@/lib/asset";
 
 import v1 from "@/assets/hero01.mp4.asset.json";
 import v2 from "@/assets/hero02.mp4.asset.json";
@@ -18,11 +19,11 @@ import v5 from "@/assets/hero05.mp4.asset.json";
  */
 
 const CLIPS = [
-  { src: v1.url, en: "Custom Gifts", ar: "هدايا مخصوصة", portrait: false },
-  { src: v2.url, en: "By Person", ar: "حسب الشخص", portrait: false },
-  { src: v3.url, en: "By Vibe", ar: "حسب الشخصية", portrait: false },
-  { src: v4.url, en: "By Occasion", ar: "حسب المناسبة", portrait: true },
-  { src: v5.url, en: "Made by Hand", ar: "شغل إيد", portrait: true },
+  { src: asset(v1.url), en: "Custom Gifts", ar: "هدايا مخصوصة", portrait: false },
+  { src: asset(v2.url), en: "By Person", ar: "حسب الشخص", portrait: false },
+  { src: asset(v3.url), en: "By Vibe", ar: "حسب الشخصية", portrait: false },
+  { src: asset(v4.url), en: "By Occasion", ar: "حسب المناسبة", portrait: true },
+  { src: asset(v5.url), en: "Made by Hand", ar: "شغل إيد", portrait: true },
 ];
 
 const N = CLIPS.length;

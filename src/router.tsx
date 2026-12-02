@@ -7,6 +7,8 @@ export const getRouter = () => {
 
   const router = createRouter({
     routeTree,
+    // GitHub Pages serves the site from /<repo>/; "/" on Lovable.
+    ...(import.meta.env.BASE_URL !== "/" ? { basepath: import.meta.env.BASE_URL.replace(/\/$/, "") } : {}),
     context: { queryClient },
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
