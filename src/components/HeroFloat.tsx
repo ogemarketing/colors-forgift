@@ -165,6 +165,83 @@ function Sparkle({ className }: { className: string }) {
   );
 }
 
+/**
+ * Mobile-safe looping video: poster shows while loading (or if the browser refuses to load,
+ * e.g. data saver), muted is set as a DOM property (React only sets the attribute), playback
+ * starts when the window gets near the screen and retries after load, tab return or first touch.
+ */
+function HeroVideo({ src, poster }: { src: string; poster?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+    let near = false;
+    const tryPlay = () => {
+      if (!near) return;
+      if (v.preload !== "auto") v.preload = "auto";
+      if (v.paused) void v.play().catch(() => {});
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        near = entries.some((e) => e.isIntersecting);
+        if (near) tryPlay();
+        else v.pause();
+      },
+      { rootMargin: "300px 0px" },
+    );
+    io.observe(v);
+    const again = () => tryPlay();
+    const vis = () => {
+      if (!document.hidden) tryPlay();
+    };
+    v.addEventListener("loadeddata", again);
+    v.addEventListener("canplay", again);
+    v.addEventListener("suspend", again);
+    document.addEventListener("visibilitychange", vis);
+    window.addEventListener("touchstart", again, { passive: true });
+    window.addEventListener("scroll", again, { passive: true });
+    window.addEventListener("pointerdown", again, { passive: true });
+    const timer = window.setInterval(() => {
+      if (near && v.paused) tryPlay();
+    }, 2000);
+    return () => {
+      io.disconnect();
+      v.removeEventListener("loadeddata", again);
+      v.removeEventListener("canplay", again);
+      v.removeEventListener("suspend", again);
+      document.removeEventListener("visibilitychange", vis);
+      window.removeEventListener("touchstart", again);
+      window.removeEventListener("scroll", again);
+      window.removeEventListener("pointerdown", again);
+      window.clearInterval(timer);
+    };
+  }, [src]);
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      muted
+      loop
+      autoPlay
+      playsInline
+      preload="metadata"
+      disablePictureInPicture
+      controls={false}
+      aria-hidden="true"
+      onPlaying={() => setReady(true)}
+      data-ready={ready ? "1" : "0"}
+    />
+  );
+}
+
 export function HeroFloat() {
   const { lang } = useLang();
   const isMobile = useIsMobile();
@@ -355,17 +432,9 @@ export function HeroFloat() {
                       if (e.animationName === "hf-bump") setBumped(null);
                     }}
                   >
-                    <video
-                      key={heroSrc[w.i] ?? w.src}
+                    <HeroVideo
                       src={heroSrc[w.i] ?? w.src}
-                      muted
-                      loop
-                      autoPlay
-                      playsInline
-                      preload="auto"
-                      disablePictureInPicture
-                      controls={false}
-                      aria-hidden="true"
+                      poster={w.src.replace(/\.mp4$/, ".jpg")}
                     />
                   </div>
                 </div>
