@@ -255,6 +255,7 @@ function Products() {
   const upload = useUploader();
   const cats = allCategories();
   const [status, setStatus] = useState("");
+  const [saving, setSaving] = useState(false);
   const [prices, setPrices] = useState<Record<string, string>>({});
   const blank = () => ({
     name: "",
@@ -303,8 +304,12 @@ function Products() {
   };
 
   const add = async () => {
+    // one product per click: a second click while the first is saving would
+    // upload the photos again and insert a duplicate row
+    if (saving) return;
     const price = Number(draft.price);
     if (!draft.name || !price) return setStatus("Name and price are required.");
+    setSaving(true);
     try {
       const id = `c${Date.now()}`;
       const images: string[] = [];
@@ -340,6 +345,8 @@ function Products() {
       setStatus(`Saved: ${product.name} added.`);
     } catch (e) {
       setStatus(`Not saved: ${(e as Error).message}`);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -489,8 +496,8 @@ function Products() {
             </label>
           ))}
         </div>
-        <button className={`${btn} md:col-span-2`} onClick={add}>
-          Add product
+        <button className={`${btn} md:col-span-2 disabled:opacity-60`} onClick={add} disabled={saving}>
+          {saving ? "Adding…" : "Add product"}
         </button>
       </div>
     </div>

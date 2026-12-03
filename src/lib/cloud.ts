@@ -29,9 +29,37 @@ export const HERO_SLOTS = [
 type Cloud = { loaded: boolean; products: ProductRow[]; cats: CatRow[]; heroes: HeroRow[] };
 let cloud: Cloud = { loaded: false, products: [], cats: [], heroes: [] };
 
+/**
+ * The media bucket is private: its objects are readable through the
+ * "Public can view published founder media" policy, but a plain
+ * /object/public/ URL answers "Bucket not found". So founder media is served
+ * through short-lived signed URLs, refreshed every time the cloud data loads.
+ */
+const SIGN_TTL_SECONDS = 60 * 60 * 24 * 7;
+let signedUrls: Record<string, string> = {};
+
+function isStoragePath(path: string): boolean {
+  return !!path && !/^(https?:)?\/\//.test(path) && !path.startsWith("/") && !path.startsWith("blob:") && !path.startsWith("data:");
+}
+
+async function signMedia(paths: string[]): Promise<void> {
+  const unique = [...new Set(paths.filter(isStoragePath))];
+  if (!unique.length) return;
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(unique, SIGN_TTL_SECONDS);
+  if (error) {
+    console.error("Signing founder media failed", error.message);
+    return;
+  }
+  const next: Record<string, string> = {};
+  for (const item of data ?? []) {
+    if (item?.path && item?.signedUrl) next[item.path] = item.signedUrl;
+  }
+  signedUrls = { ...signedUrls, ...next };
+}
+
 export function publicUrl(path: string): string {
   if (!path || /^(https?:)?\/\//.test(path) || path.startsWith("/")) return path;
-  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  return signedUrls[path] ?? supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
 function emit() {
@@ -51,6 +79,12 @@ export async function refreshCloud(): Promise<void> {
       .order("sort_order"),
     supabase.from("hero_videos").select("id, storage_path, data, sort_order").order("sort_order"),
   ]);
+  // Sign every founder-uploaded file before mapping it into image/video URLs.
+  await signMedia([
+    ...(p.data ?? []).flatMap((r) => ((r.data as unknown as Product)?.images ?? []) as string[]),
+    ...(h.data ?? []).map((r) => r.storage_path),
+  ]);
+
   const products: ProductRow[] = (p.data ?? []).map((r) => {
     const d = r.data as unknown as Product;
     return {

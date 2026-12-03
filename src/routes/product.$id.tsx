@@ -1,9 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Heart, MessageCircle, Sparkles, Hand } from "lucide-react";
 import { toast } from "sonner";
 import { useLang, label } from "@/lib/i18n";
 import { useCart, useCatalog, useWishlist } from "@/lib/store";
+import { useCloud } from "@/lib/cloud";
 import { products } from "@/data/products";
 import { waLink } from "@/data/site";
 import { ProductCard } from "@/components/ProductCard";
@@ -34,6 +35,7 @@ function ProductPage() {
   const { id } = Route.useParams();
   const { t, lang } = useLang();
   const catalog = useCatalog();
+  const cloud = useCloud();
   const cart = useCart();
   const wish = useWishlist();
   const [note, setNote] = useState("");
@@ -41,6 +43,20 @@ function ProductPage() {
   const ar = lang === "ar";
 
   const p = catalog.find((x) => x.id === id);
+
+  // Products added from the founder dashboard arrive after the first render,
+  // so a direct link or refresh waits for them instead of showing "not found".
+  useEffect(() => {
+    if (p) document.title = `${p.name} — Colors Handmade`;
+  }, [p]);
+
+  if (!p && !cloud.loaded) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-24 text-center text-ink-soft sm:px-6">
+        <p>Loading…</p>
+      </div>
+    );
+  }
   if (!p) throw notFound();
 
   const related = catalog.filter((x) => x.id !== p.id && x.cat === p.cat).slice(0, 3);
