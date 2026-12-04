@@ -5,7 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang, tagLabels, label } from "@/lib/i18n";
 import { useCatalog } from "@/lib/store";
-import { allCategories, BUCKET, HERO_SLOTS, publicUrl, refreshCloud, useCloud } from "@/lib/cloud";
+import { allCategories, BUCKET, HERO_SLOTS, publicUrl, refreshCloud, toStoragePath, useCloud } from "@/lib/cloud";
 import { ensureFounderBucket, requestFounderAccess } from "@/lib/founder.functions";
 import type { Product, Recipient, Vibe, Occasion } from "@/data/products";
 
@@ -274,12 +274,34 @@ function Products() {
   });
   const [draft, setDraft] = useState(blank);
 
+  const raw = (p: Product): Product => ({ ...p, images: p.images.map(toStoragePath) });
+  const [names, setNames] = useState<Record<string, { en: string; ar: string }>>({});
+
+  const saveNames = async (p: Product) => {
+    const n = names[p.id];
+    if (!n) return;
+    const en = n.en.trim();
+    const ar = n.ar.trim();
+    if (!en || !ar) return setStatus("Both names are required.");
+    const { error } = await supabase
+      .from("catalog_products")
+      .upsert({ product_id: p.id, data: { ...raw(p), name: en, nameAr: ar }, updated_at: new Date().toISOString() });
+    if (error) return setStatus(`Not saved: ${error.message}`);
+    await refreshCloud();
+    setNames((x) => {
+      const c = { ...x };
+      delete c[p.id];
+      return c;
+    });
+    setStatus(`Saved: names updated (${en} / ${ar}).`);
+  };
+
   const savePrice = async (p: Product) => {
     const price = Number(prices[p.id]);
     if (!Number.isFinite(price) || price <= 0) return setStatus("Enter a price above 0.");
     const { error } = await supabase
       .from("catalog_products")
-      .upsert({ product_id: p.id, data: { ...p, price }, updated_at: new Date().toISOString() });
+      .upsert({ product_id: p.id, data: { ...raw(p), price }, updated_at: new Date().toISOString() });
     if (error) return setStatus(`Not saved: ${error.message}`);
     await refreshCloud();
     setPrices((x) => {
@@ -294,7 +316,7 @@ function Products() {
     if (!window.confirm(`Hide "${p.name}" from the site?`)) return;
     const { error } = await supabase.from("catalog_products").upsert({
       product_id: p.id,
-      data: p,
+      data: raw(p),
       is_archived: true,
       updated_at: new Date().toISOString(),
     });
@@ -388,6 +410,33 @@ function Products() {
             <button className={btn2} onClick={() => hide(p)}>
               Hide
             </button>
+            <div className="flex w-full flex-wrap items-center gap-2 pt-1">
+              <input
+                className="min-w-[10rem] flex-1 rounded-2xl border-2 border-ink/15 bg-card px-3 py-2 text-sm"
+                value={names[p.id]?.en ?? p.name}
+                onChange={(e) => setNames({ ...names, [p.id]: { en: e.target.value, ar: names[p.id]?.ar ?? p.nameAr } })}
+                aria-label={`English name of ${p.name}`}
+                placeholder="Name (EN)"
+              />
+              <input
+                className="min-w-[10rem] flex-1 rounded-2xl border-2 border-ink/15 bg-card px-3 py-2 text-sm"
+                dir="rtl"
+                value={names[p.id]?.ar ?? p.nameAr}
+                onChange={(e) => setNames({ ...names, [p.id]: { en: names[p.id]?.en ?? p.name, ar: e.target.value } })}
+                aria-label={`Arabic name of ${p.name}`}
+                placeholder="الاسم (AR)"
+              />
+              <button
+                type="button"
+                className={btn2}
+                onClick={() => setNames({ ...names, [p.id]: { en: names[p.id]?.ar ?? p.nameAr, ar: names[p.id]?.en ?? p.name } })}
+              >
+                Swap
+              </button>
+              <button className={btn} disabled={!names[p.id]} onClick={() => saveNames(p)}>
+                Save names
+              </button>
+            </div>
           </li>
         ))}
       </ul>

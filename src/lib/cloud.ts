@@ -57,6 +57,12 @@ async function signMedia(paths: string[]): Promise<void> {
   signedUrls = { ...signedUrls, ...next };
 }
 
+/** Reverse of publicUrl: the stored row must keep bare storage paths, never signed URLs. */
+export function toStoragePath(url: string): string {
+  const m = /\/founder-content\/([^?]+)/.exec(url);
+  return m ? decodeURI(m[1]!) : url;
+}
+
 export function publicUrl(path: string): string {
   if (!path || /^(https?:)?\/\//.test(path) || path.startsWith("/")) return path;
   return signedUrls[path] ?? supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
