@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Heart, MessageCircle, Sparkles, Hand } from "lucide-react";
 import { toast } from "sonner";
 import { useLang, label } from "@/lib/i18n";
-import { useCart, useCatalog, useWishlist } from "@/lib/store";
+import { loadCatalog, useCart, useCatalog, useWishlist } from "@/lib/store";
 import { useCloud } from "@/lib/cloud";
 import { products } from "@/data/products";
 import { waLink } from "@/data/site";
@@ -42,7 +42,10 @@ function ProductPage() {
   const [qty, setQty] = useState(1);
   const ar = lang === "ar";
 
-  const p = catalog.find((x) => x.id === id);
+  // useCatalog starts from the built-in list and fills in on its first effect.
+  // When you tap a card the cloud data is already loaded, so look in the full
+  // catalogue directly instead of throwing "not found" on that first render.
+  const p = catalog.find((x) => x.id === id) ?? (cloud.loaded ? loadCatalog().find((x) => x.id === id) : undefined);
 
   // Products added from the founder dashboard arrive after the first render,
   // so a direct link or refresh waits for them instead of showing "not found".
