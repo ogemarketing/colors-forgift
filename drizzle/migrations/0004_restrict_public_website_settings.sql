@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Public can view storefront settings" ON public.website_settings;

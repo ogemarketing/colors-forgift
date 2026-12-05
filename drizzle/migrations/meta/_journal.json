@@ -29,6 +29,20 @@
       "when": 1796220623802,
       "tag": "0003_restrict_founder_admin_assignment",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796493631756,
+      "tag": "0004_restrict_public_website_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796493683892,
+      "tag": "0005_bind_published_media_to_founder_owner",
+      "breakpoints": true
     }
   ]
 }
