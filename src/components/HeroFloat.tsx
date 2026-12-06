@@ -6,6 +6,9 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { site } from "@/data/site";
 import { useHeroOverrides } from "@/lib/cloud";
 import { asset } from "@/lib/asset";
+import { useSeason } from "@/lib/season";
+import { LogoSeason } from "@/components/christmas/LogoSeason";
+import { Garland, GoldRule, Ornament, Poinsettia } from "@/components/christmas/Decor";
 
 /**
  * Floating video windows around the Colors logo. Every window is the same size,
@@ -248,6 +251,7 @@ export function HeroFloat() {
   const isMobile = useIsMobile();
   const ar = lang === "ar";
   const heroSrc = useHeroOverrides();
+  const season = useSeason();
   const stageRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const scrollRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -368,13 +372,21 @@ export function HeroFloat() {
   return (
     <div ref={wrapRef} className="relative" style={{ height: "calc((100svh - 4.5rem) * 1.7)" }}>
       <section
-        className="sticky isolate flex min-h-[600px] items-center justify-center overflow-hidden bg-cream"
+        className="hf-stage sticky isolate flex min-h-[600px] items-center justify-center overflow-hidden bg-cream"
         style={{ height: "calc(100svh - 4.5rem)", top: "4.5rem" }}
         aria-label="Colors"
       >
         <style>{CSS}</style>
+        {season.active && (
+          <>
+            <Garland className="xmas-hero-garland" />
+            <Ornament className="xmas-hero-ball xmas-hero-ball--start" tone="wine" />
+            <Ornament className="xmas-hero-ball xmas-hero-ball--end" tone="gold" />
+            <Poinsettia className="xmas-hero-bloom" />
+          </>
+        )}
         <div
-          className="pointer-events-none absolute -start-40 -top-40 h-[34rem] w-[34rem] rounded-full opacity-30 blur-3xl"
+          className="hf-glow pointer-events-none absolute -start-40 -top-40 h-[34rem] w-[34rem] rounded-full opacity-30 blur-3xl"
           style={{ background: "var(--gradient-logo)" }}
           aria-hidden="true"
         />
@@ -449,14 +461,17 @@ export function HeroFloat() {
           ref={centreRef}
           className="relative z-10 mx-auto flex max-w-md flex-col items-center px-6 text-center"
         >
-          <img
-            src={site.logoUrl}
-            alt="Colors"
-            className="h-auto w-[min(62vw,300px)] sm:w-[300px] lg:w-[340px]"
-          />
-          <p className="mt-4 text-xs font-bold uppercase tracking-[0.3em] text-orange">
+          <LogoSeason>
+            <img
+              src={site.logoUrl}
+              alt="Colors"
+              className="h-auto w-[min(62vw,300px)] sm:w-[300px] lg:w-[340px]"
+            />
+          </LogoSeason>
+          <p className="hf-eyebrow mt-4 text-xs font-bold uppercase tracking-[0.3em] text-orange">
             {ar ? "أكتر من مجرد هدية" : "More Than Gifts"}
           </p>
+          {season.active && <GoldRule className="xmas-rule" />}
           <h1 className="mt-2 font-display text-lg leading-tight sm:text-xl">
             {ar
               ? "لاقي الهدية المظبوطة لكل شخص ومناسبة."
@@ -465,13 +480,13 @@ export function HeroFloat() {
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Link
               to="/gift-finder"
-              className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-bold text-cream transition-transform hover:-translate-y-0.5"
+              className={`inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition-transform hover:-translate-y-0.5 ${season.active ? "xmas-btn" : "bg-ink text-cream"}`}
             >
               {ar ? "دوّر على هديته" : "Find Their Gift"} <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/shop"
-              className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-cream/80 px-5 py-3 text-sm font-bold hover:bg-ink hover:text-cream"
+              className={`inline-flex items-center gap-2 rounded-full border-2 px-5 py-3 text-sm font-bold ${season.active ? "xmas-btn--ghost border-transparent" : "border-ink bg-cream/80 hover:bg-ink hover:text-cream"}`}
             >
               {ar ? "اتفرج على المتجر" : "Shop Colors"}
             </Link>

@@ -9,6 +9,8 @@ import { useCloud } from "@/lib/cloud";
 import { products } from "@/data/products";
 import { waLink } from "@/data/site";
 import { ProductCard } from "@/components/ProductCard";
+import { useSeason } from "@/lib/season";
+import { Bow, GoldRule } from "@/components/christmas/Decor";
 
 export const Route = createFileRoute("/product/$id")({
   loader: ({ params }) => {
@@ -43,6 +45,7 @@ function ProductPage() {
   const [note, setNote] = useState("");
   const [qty, setQty] = useState(1);
   const [imageIndex, setImageIndex] = useState(0);
+  const season = useSeason();
   const ar = lang === "ar";
 
   // useCatalog starts from the built-in list and fills in on its first effect.
@@ -83,7 +86,7 @@ function ProductPage() {
       </Button>
       <div className="grid gap-10 lg:grid-cols-2">
         <div>
-          <div className="aspect-square overflow-hidden rounded-[2rem] border-2 border-ink bg-yellow/20">
+          <div className="relative aspect-square overflow-hidden rounded-[2rem] border-2 border-ink bg-yellow/20">
             {mainImage ? (
               <img src={mainImage} alt={name} className="h-full w-full object-cover" />
             ) : (
@@ -91,6 +94,7 @@ function ProductPage() {
                 {ar ? "الصورة قريبًا" : "Photo coming soon"}
               </div>
             )}
+            {season.active && <Bow className="absolute start-4 top-4 h-10 w-14 drop-shadow" />}
           </div>
           {p.images.length > 1 && (
             <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={ar ? "صور المنتج" : "Product photos"}>
@@ -115,6 +119,7 @@ function ProductPage() {
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange">{label("category", p.cat, lang)}</p>
           <h1 className="mt-2 display-huge text-4xl sm:text-5xl">{name}</h1>
+          {season.active && <GoldRule className="xmas-rule xmas-rule--start" />}
           <p className="mt-4 text-lg text-ink-soft">{ar ? p.descAr : p.desc}</p>
           <p className="mt-6 font-display text-3xl">
             {p.price} <span className="text-lg text-ink-soft">{t("p.egp")}</span>
@@ -157,7 +162,7 @@ function ProductPage() {
                 cart.add(p.id, qty, note || undefined);
                 toast.success(t("p.added"));
               }}
-              className="rounded-full bg-ink px-7 py-3 font-bold text-cream transition-transform hover:-translate-y-0.5"
+              className={`rounded-full px-7 py-3 font-bold transition-transform hover:-translate-y-0.5 ${season.active ? "xmas-btn" : "bg-ink text-cream"}`}
             >
               {t("p.addToCart")}
             </button>

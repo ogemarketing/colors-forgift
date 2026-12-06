@@ -8,6 +8,16 @@ import { Button } from "@/components/ui/button";
 import { useLang, tagLabels, label } from "@/lib/i18n";
 import { useCatalog } from "@/lib/store";
 import { allCategories, BUCKET, HERO_SLOTS, publicUrl, refreshCloud, toStoragePath, useCloud } from "@/lib/cloud";
+import {
+  MONTH_NAMES,
+  SEASON_KIND,
+  isSeasonActive,
+  monthDayOf,
+  normalizeSeason,
+  seasonWindowLabel,
+  useSeasonConfig,
+  type SeasonMode,
+} from "@/lib/season";
 import { ensureFounderBucket, requestFounderAccess } from "@/lib/founder.functions";
 import type { Product, Recipient, Vibe, Occasion } from "@/data/products";
 
@@ -185,7 +195,7 @@ function SetPassword({ onDone }: { onDone: () => void }) {
   );
 }
 
-type Tab = "products" | "categories" | "hero";
+type Tab = "products" | "categories" | "hero" | "season";
 
 function Dashboard() {
   const [tab, setTab] = useState<Tab>("products");
@@ -193,6 +203,7 @@ function Dashboard() {
     ["products", "Products"],
     ["categories", "Categories"],
     ["hero", "Hero videos"],
+    ["season", "Season"],
   ];
   return (
     <div>
@@ -217,6 +228,7 @@ function Dashboard() {
         {tab === "products" && <Products />}
         {tab === "categories" && <Categories />}
         {tab === "hero" && <Hero />}
+        {tab === "season" && <Season />}
       </div>
     </div>
   );
@@ -858,6 +870,151 @@ function Hero() {
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+function Season() {
+  const stored = useSeasonConfig();
+  const [mode, setMode] = useState<SeasonMode>(stored.mode);
+  const [startMonth, setStartMonth] = useState(stored.startMonth);
+  const [startDay, setStartDay] = useState(stored.startDay);
+  const [endMonth, setEndMonth] = useState(stored.endMonth);
+  const [endDay, setEndDay] = useState(stored.endDay);
+  const [status, setStatus] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  // fill the form once the stored config has loaded from the backend
+  useEffect(() => {
+    setMode(stored.mode);
+    setStartMonth(stored.startMonth);
+    setStartDay(stored.startDay);
+    setEndMonth(stored.endMonth);
+    setEndDay(stored.endDay);
+  }, [stored.mode, stored.startMonth, stored.startDay, stored.endMonth, stored.endDay]);
+
+  const draft = normalizeSeason({ mode, startMonth, startDay, endMonth, endDay });
+  const onNow = isSeasonActive(draft, monthDayOf(new Date()));
+
+  const save = async () => {
+    setSaving(true);
+    setStatus("");
+    const data = { kind: SEASON_KIND, ...draft };
+    const { data: rows, error } = await supabase.from("seasonal_campaigns").select("id, data");
+    if (error) {
+      setStatus(`Not saved: ${error.message}`);
+      setSaving(false);
+      return;
+    }
+    const existing = (rows ?? []).find((r) => (r.data as { kind?: string } | null)?.kind === SEASON_KIND);
+    // The row stays active whatever the mode: visitors can only read active rows,
+    // and the mode inside `data` is what actually turns the season on or off.
+    const { error: writeError } = existing
+      ? await supabase.from("seasonal_campaigns").update({ data, is_active: true }).eq("id", existing.id)
+      : await supabase
+          .from("seasonal_campaigns")
+          .insert({ data, is_active: true, feature_home: false, starts_at: null, ends_at: null, sort_order: 0 });
+    if (writeError) {
+      setStatus(`Not saved: ${writeError.message}`);
+    } else {
+      await refreshCloud();
+      setStatus("Saved: the season settings are live for visitors.");
+    }
+    setSaving(false);
+  };
+
+  const modes: [SeasonMode, string, string][] = [
+    ["auto", "Automatic", `On between ${seasonWindowLabel(draft)}, every year`],
+    ["on", "Force on", "Season is shown all year round"],
+    ["off", "Force off", "Season is hidden until you switch it back"],
+  ];
+
+  return (
+    <div className="space-y-6">
+      <p className="text-ink-soft">
+        The Christmas season is a switch, not a rebuild. Leave it on Automatic and it turns itself on
+        and off on the dates below, every year, with nothing for you to do. Force it on or off whenever
+        you like. The site goes back to its normal look the moment the season is off.
+      </p>
+
+      <div className="space-y-2">
+        <p className={lbl}>Mode</p>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {modes.map(([key, title, hint]) => (
+            <button
+              key={key}
+              onClick={() => setMode(key)}
+              className={`rounded-2xl border-2 p-4 text-start ${mode === key ? "border-ink bg-ink text-cream" : "border-ink/15"}`}
+            >
+              <span className="block font-bold">{title}</span>
+              <span className={`mt-1 block text-xs ${mode === key ? "text-cream/75" : "text-ink-soft"}`}>{hint}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl border-2 border-ink/10 p-4">
+          <p className={lbl}>Season starts</p>
+          <div className="mt-2 flex gap-2">
+            <select
+              value={startMonth}
+              onChange={(e) => setStartMonth(Number(e.target.value))}
+              className={field}
+            >
+              {MONTH_NAMES.map((m, i) => (
+                <option key={m} value={i + 1}>
+                  {m}
+                </option>
+              ))}
+            </select>
+            <input
+              type="number"
+              min={1}
+              max={31}
+              value={startDay}
+              onChange={(e) => setStartDay(Number(e.target.value))}
+              className={`${field} w-24`}
+            />
+          </div>
+        </div>
+        <div className="rounded-2xl border-2 border-ink/10 p-4">
+          <p className={lbl}>Season ends</p>
+          <div className="mt-2 flex gap-2">
+            <select value={endMonth} onChange={(e) => setEndMonth(Number(e.target.value))} className={field}>
+              {MONTH_NAMES.map((m, i) => (
+                <option key={m} value={i + 1}>
+                  {m}
+                </option>
+              ))}
+            </select>
+            <input
+              type="number"
+              min={1}
+              max={31}
+              value={endDay}
+              onChange={(e) => setEndDay(Number(e.target.value))}
+              className={`${field} w-24`}
+            />
+          </div>
+        </div>
+      </div>
+
+      <p className="rounded-2xl bg-muted px-4 py-3 text-sm">
+        Right now, with these settings, the season is{" "}
+        <strong>{onNow ? "ON" : "OFF"}</strong> for a visitor today
+        {mode === "auto" ? ` (window ${seasonWindowLabel(draft)})` : mode === "on" ? " (forced on)" : " (forced off)"}.
+      </p>
+
+      <div className="flex items-center gap-3">
+        <button className={btn} onClick={save} disabled={saving}>
+          {saving ? "Saving…" : "Save season settings"}
+        </button>
+        <button className={btn2} onClick={() => setMode("auto")}>
+          Back to automatic
+        </button>
+      </div>
+      <Status s={status} />
     </div>
   );
 }

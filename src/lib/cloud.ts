@@ -15,6 +15,7 @@ export const BUCKET = "founder-content";
 export type CatRow = { key: string; en: string; ar: string; sort: number };
 export type HeroRow = { id: string; slot: number; path: string };
 export type ProductRow = { id: string; product: Product; archived: boolean };
+export type CampaignRow = { id: string; data: Record<string, unknown>; active: boolean };
 
 export const HERO_SLOTS = [
   "Bunny mirror",
@@ -26,8 +27,14 @@ export const HERO_SLOTS = [
   "Totti pillow",
 ];
 
-type Cloud = { loaded: boolean; products: ProductRow[]; cats: CatRow[]; heroes: HeroRow[] };
-let cloud: Cloud = { loaded: false, products: [], cats: [], heroes: [] };
+type Cloud = {
+  loaded: boolean;
+  products: ProductRow[];
+  cats: CatRow[];
+  heroes: HeroRow[];
+  campaigns: CampaignRow[];
+};
+let cloud: Cloud = { loaded: false, products: [], cats: [], heroes: [], campaigns: [] };
 
 /**
  * The media bucket is private: its objects are readable through the
@@ -74,7 +81,7 @@ function emit() {
 }
 
 export async function refreshCloud(): Promise<void> {
-  const [p, c, h] = await Promise.all([
+  const [p, c, h, s] = await Promise.all([
     supabase
       .from("catalog_products")
       .select("product_id, data, sort_order, is_archived")
@@ -84,6 +91,10 @@ export async function refreshCloud(): Promise<void> {
       .select("category_key, data, sort_order")
       .order("sort_order"),
     supabase.from("hero_videos").select("id, storage_path, data, sort_order").order("sort_order"),
+    supabase
+      .from("seasonal_campaigns")
+      .select("id, data, is_active")
+      .order("sort_order"),
   ]);
   // Sign every founder-uploaded file before mapping it into image/video URLs.
   await signMedia([
@@ -120,7 +131,13 @@ export async function refreshCloud(): Promise<void> {
   const labels = tagLabels.category as unknown as Record<string, { en: string; ar: string }>;
   for (const k of cats) labels[k.key] = { en: k.en, ar: k.ar };
 
-  cloud = { loaded: true, products, cats, heroes };
+  const campaigns: CampaignRow[] = (s.data ?? []).map((r) => ({
+    id: r.id,
+    data: (r.data ?? {}) as Record<string, unknown>,
+    active: r.is_active,
+  }));
+
+  cloud = { loaded: true, products, cats, heroes, campaigns };
   emit();
 }
 
