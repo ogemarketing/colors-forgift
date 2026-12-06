@@ -1,12 +1,11 @@
 import { site } from "@/data/site";
 import { useLang } from "@/lib/i18n";
 import { ButterflyField } from "@/components/Butterfly";
-import { useSeasonLogo } from "@/lib/season";
+import { SeasonWordmark } from "@/components/SeasonWordmark";
 
 /** Full-screen language chooser shown once per session. */
 export function LanguageGate() {
   const { chosen, choose, t } = useLang();
-  const logo = useSeasonLogo();
   if (chosen) return null;
 
   return (
@@ -17,7 +16,7 @@ export function LanguageGate() {
         style={{ background: "var(--wash)", filter: "blur(40px)" }}
       />
       <div className="relative w-full max-w-lg text-center">
-        <img src={logo} alt="Colors" className="mx-auto h-24 w-auto" />
+        <SeasonWordmark alt="Colors" className="mx-auto h-24 w-auto" />
         <h1 className="mt-8 display-huge text-3xl sm:text-4xl">{t("gate.title")}</h1>
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           <button

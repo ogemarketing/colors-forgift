@@ -6,7 +6,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { site } from "@/data/site";
 import { useHeroOverrides } from "@/lib/cloud";
 import { asset } from "@/lib/asset";
-import { useSeason, useSeasonLogo } from "@/lib/season";
+import { useSeason } from "@/lib/season";
+import { SeasonWordmark } from "@/components/SeasonWordmark";
 import { LogoSeason } from "@/components/christmas/LogoSeason";
 
 /**
@@ -251,7 +252,6 @@ export function HeroFloat() {
   const ar = lang === "ar";
   const heroSrc = useHeroOverrides();
   const season = useSeason();
-  const logo = useSeasonLogo();
   const stageRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const scrollRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -455,8 +455,7 @@ export function HeroFloat() {
           className="relative z-10 mx-auto flex max-w-md flex-col items-center px-6 text-center"
         >
           <LogoSeason>
-            <img
-              src={logo}
+            <SeasonWordmark
               alt="Colors"
               className="h-auto w-[min(62vw,300px)] sm:w-[300px] lg:w-[340px]"
             />

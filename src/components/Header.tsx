@@ -5,7 +5,7 @@ import { site } from "@/data/site";
 import { useLang } from "@/lib/i18n";
 import { useCart, useWishlist } from "@/lib/store";
 import { LogoSeason } from "@/components/christmas/LogoSeason";
-import { useSeasonLogo } from "@/lib/season";
+import { SeasonWordmark } from "@/components/SeasonWordmark";
 
 const links = [
   { to: "/shop", key: "nav.shop" },
@@ -21,7 +21,6 @@ export function Header() {
   const [solid, setSolid] = useState(false);
   const { count } = useCart();
   const { ids } = useWishlist();
-  const logo = useSeasonLogo();
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 24);
@@ -39,7 +38,7 @@ export function Header() {
       <div className="mx-auto flex h-18 max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
         <Link to="/" className="flex min-w-0 shrink items-center gap-2" onClick={() => setOpen(false)}>
           <LogoSeason>
-            <img src={logo} alt="Colors handmade gifts" className="h-11 w-auto max-w-full object-contain sm:h-12" />
+            <SeasonWordmark alt="Colors handmade gifts" className="h-11 w-auto max-w-full object-contain sm:h-12" />
           </LogoSeason>
         </Link>
 
