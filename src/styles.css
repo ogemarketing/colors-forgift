@@ -532,3 +532,14 @@
 .season .blob-a {
   opacity: 0.5;
 }
+
+/* ---- the three statement lines, on her pattern: gold and cream ---- */
+.season .xmas-story--gold {
+  color: #d9b26a;
+  text-shadow: 0 1px 0 rgb(40 6 4 / 35%);
+}
+.season .xmas-story--cream {
+  color: var(--xmas-cream);
+  text-shadow: 0 1px 0 rgb(40 6 4 / 35%);
+}
+

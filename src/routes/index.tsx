@@ -41,10 +41,18 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function Section({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function Section({
+  children,
+  className = "",
+  style,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties | undefined;
+}) {
   const { ref, className: rc } = useReveal();
   return (
-    <section ref={ref} className={`${rc} ${className}`}>
+    <section ref={ref} className={`${rc} ${className}`} style={style}>
       {children}
     </section>
   );
@@ -93,9 +101,9 @@ function Index() {
         />
         <div className="relative mx-auto max-w-4xl space-y-16 px-4 text-center sm:px-6">
           {[
-            { t: t("story1.t"), d: t("story1.d"), c: "text-yellow" },
-            { t: t("story2.t"), d: t("story2.d"), c: "text-turquoise" },
-            { t: t("story3.t"), d: t("story3.d"), c: "text-pink" },
+            { t: t("story1.t"), d: t("story1.d"), c: "text-yellow xmas-story--gold" },
+            { t: t("story2.t"), d: t("story2.d"), c: "text-turquoise xmas-story--cream" },
+            { t: t("story3.t"), d: t("story3.d"), c: "text-pink xmas-story--gold" },
           ].map((s) => (
             <Section key={s.t}>
               <h2 className={`display-huge text-4xl sm:text-6xl ${s.c}`}>{s.t}</h2>
@@ -256,21 +264,27 @@ function Index() {
       </Section>
 
       {/* CUSTOM GIFT */}
-      <Section className="relative overflow-hidden bg-orange py-20 text-white">
+      <Section
+        className={`relative overflow-hidden py-20 text-white ${season.active ? "xmas-pattern" : "bg-orange"}`}
+        style={season.active ? seasonPatternStyle() : undefined}
+      >
         <ButterflyField count={5} />
         <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
           <Hand className="mx-auto h-8 w-8" />
           <h2 className="mt-4 display-huge text-4xl uppercase sm:text-6xl">{t("s.custom")}</h2>
           <p className="mx-auto mt-4 max-w-xl text-white/85">{t("s.customSub")}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/custom" className="rounded-full bg-ink px-6 py-3.5 font-bold text-cream">
+            <Link
+              to="/custom"
+              className={`rounded-full px-6 py-3.5 font-bold transition-transform hover:-translate-y-0.5 ${season.active ? "xmas-btn" : "bg-ink text-cream"}`}
+            >
               {t("f.describe")}
             </Link>
             <a
               href={waLink(ar ? "أهلاً! عايز هدية مخصوصة" : "Hi Colors! I'd like a custom gift.")}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border-2 border-white px-6 py-3.5 font-bold"
+              className={`inline-flex items-center gap-2 rounded-full px-6 py-3.5 font-bold transition-transform hover:-translate-y-0.5 ${season.active ? "xmas-btn--green" : "border-2 border-white"}`}
             >
               <MessageCircle className="h-4 w-4" /> {t("p.ask")}
             </a>
