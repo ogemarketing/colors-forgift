@@ -4,3 +4,5 @@
 - [ ] Add WhatsApp ordering from product pages and a multi-product bag message
 - [ ] Add Pinterest inspiration before the Instagram feed
 - [ ] Verify founder access, saved changes, video behavior, and WhatsApp order links
+- [ ] Add a previous-page button to product pages
+- [ ] Let the founder append multiple photos to existing products with suggested filenames
