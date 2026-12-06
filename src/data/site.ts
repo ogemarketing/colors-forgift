@@ -21,6 +21,8 @@ export const site = {
    * the host's own asset store, so any file added there 404s in production.
    */
   logoRedUrl: asset("/brand/colors-wordmark-red.png"),
+  /** the same artwork in cream, for the footer once her pattern is behind it */
+  logoCreamUrl: asset("/brand/colors-wordmark-cream.png"),
   butterflyUrl: asset(butterfly.url),
   founderUrl: asset(founder.url),
 };

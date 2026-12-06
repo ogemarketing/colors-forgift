@@ -3,19 +3,25 @@ import { Instagram, Facebook, MessageCircle, Music2 } from "lucide-react";
 import { site, waLink } from "@/data/site";
 import { useLang } from "@/lib/i18n";
 import { Butterfly } from "@/components/Butterfly";
+import { useSeason } from "@/lib/season";
+import { seasonPatternStyle } from "@/lib/pattern";
 
 export function Footer() {
   const { t, lang } = useLang();
+  const season = useSeason();
   const ar = lang === "ar";
 
   return (
-    <footer className="relative mt-24 overflow-hidden bg-ink text-cream">
+    <footer
+      className={`relative mt-24 overflow-hidden bg-ink text-cream ${season.active ? "xmas-pattern" : ""}`}
+      style={season.active ? seasonPatternStyle() : undefined}
+    >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ background: "var(--gradient-logo)" }} />
       <Butterfly className="pointer-events-none absolute -end-6 top-10 h-40 w-40 text-cream/10" />
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-2">
-          <img src={site.logoUrl} alt="Colors" className="h-12 w-auto" />
+          <img src={season.active ? site.logoCreamUrl : site.logoUrl} alt="Colors" className="h-12 w-auto" />
           <p className="mt-4 max-w-sm text-sm text-cream/70">
             {ar
               ? "هدايا هاند ميد معمولة بالإيد في مصر — كل قطعة مالهاش تاني."

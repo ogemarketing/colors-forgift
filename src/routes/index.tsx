@@ -9,6 +9,8 @@ import { GiftFinder } from "@/components/GiftFinder";
 import { Butterfly, ButterflyField } from "@/components/Butterfly";
 import { HeroFloat } from "@/components/HeroFloat";
 import { useReveal, useScrollProgress } from "@/lib/reveal";
+import { useSeason } from "@/lib/season";
+import { seasonPatternStyle } from "@/lib/pattern";
 
 import note1 from "@/assets/note1.jpeg.asset.json";
 import note2 from "@/assets/note2.jpeg.asset.json";
@@ -57,6 +59,7 @@ const PIN_SEARCHES = [
 
 function Index() {
   const { t, lang } = useLang();
+  const season = useSeason();
   const catalog = useCatalog();
   const ar = lang === "ar";
   const { ref: storyRef, p } = useScrollProgress<HTMLDivElement>();
@@ -73,7 +76,8 @@ function Index() {
       {/* STORY SCROLL */}
       <div
         ref={storyRef}
-        className="relative overflow-hidden border-y-2 border-ink/10 bg-ink py-24 text-cream"
+        className={`relative overflow-hidden border-y-2 border-ink/10 bg-ink py-24 text-cream ${season.active ? "xmas-pattern" : ""}`}
+        style={season.active ? seasonPatternStyle() : undefined}
       >
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-1.5"
