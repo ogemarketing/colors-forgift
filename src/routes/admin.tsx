@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import type { Session } from "@supabase/supabase-js";
+import { ImagePlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
 import { useLang, tagLabels, label } from "@/lib/i18n";
 import { useCatalog } from "@/lib/store";
 import { allCategories, BUCKET, HERO_SLOTS, publicUrl, refreshCloud, toStoragePath, useCloud } from "@/lib/cloud";
@@ -250,6 +252,7 @@ function Status({ s }: { s: string }) {
 
 function Products() {
   const { lang } = useLang();
+  const ar = lang === "ar";
   const catalog = useCatalog();
   useCloud();
   const upload = useUploader();
@@ -257,6 +260,9 @@ function Products() {
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [prices, setPrices] = useState<Record<string, string>>({});
+  const [photoFiles, setPhotoFiles] = useState<Record<string, File[]>>({});
+  const [photoSaving, setPhotoSaving] = useState<Record<string, boolean>>({});
+  const photoInputs = useRef<Record<string, HTMLInputElement | null>>({});
   const blank = () => ({
     name: "",
     nameAr: "",
@@ -276,6 +282,48 @@ function Products() {
 
   const raw = (p: Product): Product => ({ ...p, images: p.images.map(toStoragePath) });
   const [names, setNames] = useState<Record<string, { en: string; ar: string }>>({});
+
+  const suggestedImageName = (p: Product, file: File, number: number) => {
+    const slug = p.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    const extension = file.name.match(/\.[a-z0-9]{1,8}$/i)?.[0]?.toLowerCase() ?? ".jpg";
+    return `${slug || "colors-product"}-${String(number).padStart(2, "0")}${extension}`;
+  };
+
+  const addPhotos = async (p: Product) => {
+    const files = photoFiles[p.id] ?? [];
+    if (saving || photoSaving[p.id] || files.length === 0) return;
+    setPhotoSaving((current) => ({ ...current, [p.id]: true }));
+    setStatus("");
+    try {
+      const newPaths: string[] = [];
+      for (const [index, file] of files.entries()) {
+        const name = suggestedImageName(p, file, p.images.length + index + 1);
+        newPaths.push(await upload(`products/${p.id}/${name}`, file));
+      }
+      const current = raw(p);
+      const updated: Product = { ...current, images: [...current.images, ...newPaths] };
+      const { error } = await supabase.from("catalog_products").upsert({
+        product_id: p.id,
+        data: updated,
+        updated_at: new Date().toISOString(),
+      });
+      if (error) throw new Error(error.message);
+      await refreshCloud();
+      setPhotoFiles((currentFiles) => {
+        const next = { ...currentFiles };
+        delete next[p.id];
+        return next;
+      });
+      setStatus(ar ? `اتضافت ${files.length} صورة لـ ${p.name}.` : `${files.length} photo${files.length === 1 ? "" : "s"} added to ${p.name}.`);
+    } catch (e) {
+      setStatus(`${ar ? "ما اتحفظتش الصور" : "Photos not saved"}: ${(e as Error).message}`);
+    } finally {
+      setPhotoSaving((current) => ({ ...current, [p.id]: false }));
+    }
+  };
 
   const saveNames = async (p: Product) => {
     const n = names[p.id];
@@ -437,6 +485,75 @@ function Products() {
                 Save names
               </button>
             </div>
+            <details className="w-full border-t border-ink/10 pt-2">
+              <summary className="cursor-pointer py-2 text-sm font-bold">
+                {ar ? `إدارة الصور (${p.images.length})` : `Manage photos (${p.images.length})`}
+              </summary>
+              <div className="mt-2">
+                <div className="flex flex-wrap gap-2">
+                  {p.images.map((image, index) => (
+                    <img
+                      key={`${image}-${index}`}
+                      src={image}
+                      alt=""
+                      className="h-14 w-14 rounded-lg border border-ink/10 object-cover"
+                    />
+                  ))}
+                </div>
+                <input
+                  ref={(element) => {
+                    photoInputs.current[p.id] = element;
+                  }}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="sr-only"
+                  aria-label={ar ? `اختيار صور إضافية لـ ${p.name}` : `Choose more photos for ${p.name}`}
+                  disabled={photoSaving[p.id]}
+                  onChange={(event) => {
+                    setPhotoFiles((current) => ({
+                      ...current,
+                      [p.id]: Array.from(event.currentTarget.files ?? []),
+                    }));
+                    event.currentTarget.value = "";
+                  }}
+                />
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded-full border-2 border-ink"
+                    disabled={photoSaving[p.id]}
+                    onClick={() => photoInputs.current[p.id]?.click()}
+                  >
+                    <ImagePlus aria-hidden="true" />
+                    {ar ? "اختيار صور" : "Choose photos"}
+                  </Button>
+                  {photoFiles[p.id]?.length ? (
+                    <Button
+                      type="button"
+                      className="rounded-full"
+                      disabled={photoSaving[p.id]}
+                      onClick={() => void addPhotos(p)}
+                    >
+                      {photoSaving[p.id] ? (ar ? "جاري الرفع…" : "Uploading…") : ar ? "حفظ الصور" : "Save photos"}
+                    </Button>
+                  ) : null}
+                </div>
+                {(photoFiles[p.id] ?? []).length > 0 && (
+                  <ul className="mt-3 space-y-1 text-xs text-ink-soft">
+                    {(photoFiles[p.id] ?? []).map((file, index) => (
+                      <li key={`${file.name}-${index}`} className="break-all">
+                        {file.name} <span aria-hidden="true">→</span>{" "}
+                        <span className="font-semibold text-ink">
+                          {suggestedImageName(p, file, p.images.length + index + 1)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </details>
           </li>
         ))}
       </ul>

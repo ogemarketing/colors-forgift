@@ -75,6 +75,7 @@ export const dict = {
   },
 
   // product
+  "p.back": { en: "Back", ar: "رجوع" },
   "p.addToCart": { en: "Add to bag", ar: "ضيف للشنطة" },
   "p.added": { en: "Added", ar: "اتضاف" },
   "p.view": { en: "View product", ar: "شوف المنتج" },

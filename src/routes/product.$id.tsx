@@ -1,7 +1,8 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Heart, MessageCircle, Sparkles, Hand } from "lucide-react";
+import { ArrowLeft, ArrowRight, Heart, MessageCircle, Sparkles, Hand } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { useLang, label } from "@/lib/i18n";
 import { loadCatalog, useCart, useCatalog, useWishlist } from "@/lib/store";
 import { useCloud } from "@/lib/cloud";
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/product/$id")({
 
 function ProductPage() {
   const { id } = Route.useParams();
+  const navigate = useNavigate({ from: Route.fullPath });
   const { t, lang } = useLang();
   const catalog = useCatalog();
   const cloud = useCloud();
@@ -40,6 +42,7 @@ function ProductPage() {
   const wish = useWishlist();
   const [note, setNote] = useState("");
   const [qty, setQty] = useState(1);
+  const [imageIndex, setImageIndex] = useState(0);
   const ar = lang === "ar";
 
   // useCatalog starts from the built-in list and fills in on its first effect.
@@ -50,8 +53,10 @@ function ProductPage() {
   // Products added from the founder dashboard arrive after the first render,
   // so a direct link or refresh waits for them instead of showing "not found".
   useEffect(() => {
-    if (p) document.title = `${p.name} — Colors Handmade`;
-  }, [p]);
+    if (!p) return;
+    document.title = `${p.name} — Colors Handmade`;
+    setImageIndex(0);
+  }, [p?.id, p?.name]);
 
   if (!p && !cloud.loaded) {
     return (
@@ -64,12 +69,47 @@ function ProductPage() {
 
   const related = catalog.filter((x) => x.id !== p.id && x.cat === p.cat).slice(0, 3);
   const name = ar ? p.nameAr : p.name;
+  const mainImage = p.images[Math.min(imageIndex, Math.max(0, p.images.length - 1))];
+  const goBack = () => {
+    if (window.history.length > 1) window.history.back();
+    else void navigate({ to: "/shop" });
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <Button type="button" variant="outline" className="mb-6 rounded-full border-2 border-ink" onClick={goBack}>
+        {ar ? <ArrowRight aria-hidden="true" /> : <ArrowLeft aria-hidden="true" />}
+        {t("p.back")}
+      </Button>
       <div className="grid gap-10 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-[2rem] border-2 border-ink bg-yellow/20">
-          <img src={p.images[0]} alt={name} className="h-full w-full object-cover" />
+        <div>
+          <div className="aspect-square overflow-hidden rounded-[2rem] border-2 border-ink bg-yellow/20">
+            {mainImage ? (
+              <img src={mainImage} alt={name} className="h-full w-full object-cover" />
+            ) : (
+              <div className="flex h-full items-center justify-center text-sm text-ink-soft">
+                {ar ? "الصورة قريبًا" : "Photo coming soon"}
+              </div>
+            )}
+          </div>
+          {p.images.length > 1 && (
+            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={ar ? "صور المنتج" : "Product photos"}>
+              {p.images.map((image, index) => (
+                <Button
+                  key={`${image}-${index}`}
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className={`h-16 w-16 overflow-hidden rounded-xl border-2 p-0 ${imageIndex === index ? "border-ink" : "border-ink/15"}`}
+                  aria-label={ar ? `عرض الصورة ${index + 1}` : `View product image ${index + 1}`}
+                  aria-pressed={imageIndex === index}
+                  onClick={() => setImageIndex(index)}
+                >
+                  <img src={image} alt="" className="h-full w-full object-cover" />
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div>
