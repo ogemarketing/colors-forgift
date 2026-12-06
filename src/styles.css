@@ -413,6 +413,19 @@
   }
 }
 
+/* ---- language gate: her green and the light olive on the two cards ---- */
+.season .gate-card--green {
+  background: var(--xmas-green);
+  color: var(--xmas-cream);
+}
+.season .gate-card--green .gate-card__sub {
+  color: color-mix(in oklab, var(--xmas-cream) 84%, transparent);
+}
+.season .gate-card--olive {
+  /* the light olive she asked for: calm and slightly see-through over the cream */
+  background: color-mix(in oklab, var(--wash) 82%, transparent);
+}
+
 /* ---- wordmark dressing (logo image itself is untouched) ---- */
 .xmas-logo {
   position: relative;

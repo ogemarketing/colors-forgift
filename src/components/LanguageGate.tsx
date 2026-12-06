@@ -21,17 +21,17 @@ export function LanguageGate() {
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           <button
             onClick={() => choose("ar")}
-            className="group rounded-3xl border-2 border-ink bg-yellow px-6 py-7 text-start transition-transform hover:-translate-y-1 hover:shadow-pop"
+            className="gate-card gate-card--green group rounded-3xl border-2 border-ink bg-yellow px-6 py-7 text-start transition-transform hover:-translate-y-1 hover:shadow-pop"
           >
             <span className="block font-display text-2xl">عربي مصري</span>
-            <span className="mt-1 block text-sm text-ink/70">كمّل بالمصري</span>
+            <span className="gate-card__sub mt-1 block text-sm text-ink/70">كمّل بالمصري</span>
           </button>
           <button
             onClick={() => choose("en")}
-            className="group rounded-3xl border-2 border-ink bg-turquoise px-6 py-7 text-start transition-transform hover:-translate-y-1 hover:shadow-pop"
+            className="gate-card gate-card--olive group rounded-3xl border-2 border-ink bg-turquoise px-6 py-7 text-start transition-transform hover:-translate-y-1 hover:shadow-pop"
           >
             <span className="block font-display text-2xl">English</span>
-            <span className="mt-1 block text-sm text-ink/70">Continue in English</span>
+            <span className="gate-card__sub mt-1 block text-sm text-ink/70">Continue in English</span>
           </button>
         </div>
       </div>
