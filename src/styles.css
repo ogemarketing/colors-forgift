@@ -364,6 +364,9 @@
   --orange: #df4432;
   /* her swatch: this green replaces every green on the site, #0f6420 */
   --xmas-green: #0f6420;
+  /* the hero's yellow-green cloud and sparkles take the same green */
+  --hf-cloud-fill: var(--xmas-green);
+  --hf-spark-color: var(--xmas-green);
   --lime: var(--xmas-green);
   /* the pale milky wash becomes a light olive, calm and slightly transparent */
   --wash: #c9cfa5;

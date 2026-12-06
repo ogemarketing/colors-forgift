@@ -132,7 +132,7 @@ const CSS = `
   background:linear-gradient(115deg,transparent 35%,rgb(255 255 255/45%) 50%,transparent 65%);transform:translateX(-120%);
   animation:hf-shine 6s ease-in-out infinite;animation-delay:var(--hf-sd)}
 .hf-cloud{position:absolute;left:50%;top:50%;width:135%;transform:translate(-50%,-52%);z-index:-1;animation:hf-cloud 6s ease-in-out infinite}
-.hf-spark{position:absolute;color:var(--color-yellow);animation:hf-twinkle 2.4s ease-in-out infinite}
+.hf-spark{position:absolute;color:var(--hf-spark-color, var(--color-yellow));animation:hf-twinkle 2.4s ease-in-out infinite}
 @keyframes hf-a{0%,100%{transform:translate(0,0) rotate(0)}33%{transform:translate(10px,-16px) rotate(2.5deg)}66%{transform:translate(-8px,-6px) rotate(-2deg)}}
 @keyframes hf-b{0%{transform:translate(0,-12px)}25%{transform:translate(12px,0)}50%{transform:translate(0,12px)}75%{transform:translate(-12px,0)}100%{transform:translate(0,-12px)}}
 @keyframes hf-c{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-20px) scale(1.035)}}
@@ -147,7 +147,7 @@ const CSS = `
 function Cloud() {
   return (
     <svg className="hf-cloud" viewBox="0 0 300 190" aria-hidden="true">
-      <g fill="#F2F211" stroke="#fff" strokeWidth="6" strokeLinejoin="round">
+      <g fill="var(--hf-cloud-fill, #F2F211)" stroke="#fff" strokeWidth="6" strokeLinejoin="round">
         <path d="M70 150c-30 0-52-17-52-42 0-22 17-38 40-40 4-28 28-48 58-48 22 0 40 11 50 28 6-4 14-6 22-6 26 0 46 18 46 44 0 4-1 8-2 11 21 4 36 20 36 40 0 22-21 53-60 53Q150 190 70 150z" />
       </g>
     </svg>
