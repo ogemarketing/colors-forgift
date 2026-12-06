@@ -83,6 +83,8 @@
   --border: oklch(0.22 0.02 40 / 12%);
   --input: oklch(0.22 0.02 40 / 16%);
   --ring: var(--orange);
+  /* the soft blurred wash behind the hero and the language screen */
+  --wash: var(--gradient-logo);
 
   --shadow-soft: 0 2px 0 oklch(0.22 0.02 40 / 8%), 0 18px 40px -24px oklch(0.22 0.02 40 / 35%);
   --shadow-pop: 6px 6px 0 var(--ink);
@@ -358,11 +360,16 @@
  * ------------------------------------------------------------------ */
 
 .season {
-  /* her call: every orange on the site becomes a strong red while the season is on */
-  --orange: #d81e28;
+  /* her call: every orange becomes the red of her poster, sampled from it: #df4432 */
+  --orange: #df4432;
+  /* her swatch: this green replaces every green on the site, #0f6420 */
+  --xmas-green: #0f6420;
+  --lime: var(--xmas-green);
+  /* the pale milky wash becomes a light olive, calm and slightly transparent */
+  --wash: #c9cfa5;
   --xmas-oxblood: #4a0e14;
   --xmas-wine: #7a1e28;
-  --xmas-forest: #1f3a2e;
+  --xmas-forest: var(--xmas-green);
   --xmas-gold: #b08d57;
   --xmas-taupe: #c9a79b;
   --xmas-cream: #fbf6ee;
@@ -418,16 +425,6 @@
   pointer-events: none;
   filter: drop-shadow(0 1px 2px rgb(74 90 110 / 35%));
 }
-.xmas-logo__star {
-  position: absolute;
-  top: -16%;
-  inset-inline-end: -7%;
-  height: 56%;
-  width: auto;
-  aspect-ratio: 1;
-  pointer-events: none;
-  filter: drop-shadow(0 1px 4px rgb(150 110 30 / 40%));
-}
 .xmas-logo__ball {
   position: absolute;
   top: -30px;
@@ -452,35 +449,55 @@
 /* ---- primary buttons: wine ground, gold hairline (as built) ---- */
 .season .xmas-btn {
   position: relative;
-  background: linear-gradient(160deg, #8c2530, var(--xmas-wine) 55%, var(--xmas-oxblood));
+  overflow: hidden;
+  background: linear-gradient(165deg, #137a28, var(--xmas-green) 62%, #0b4d18);
   color: var(--xmas-cream) !important;
-  border: 1px solid color-mix(in oklab, var(--xmas-gold) 80%, transparent);
+  border: 1px solid color-mix(in oklab, var(--xmas-gold) 70%, transparent);
   box-shadow:
-    0 0 0 3px color-mix(in oklab, var(--xmas-gold) 16%, transparent),
-    0 14px 26px -20px var(--xmas-oxblood);
-}
-.season .xmas-btn::after {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border: 1px solid color-mix(in oklab, var(--xmas-gold) 34%, transparent);
-  border-radius: inherit;
-  pointer-events: none;
+    0 0 0 3px color-mix(in oklab, var(--xmas-gold) 14%, transparent),
+    0 14px 26px -20px #0b4d18;
 }
 .season .xmas-btn:hover {
-  background: linear-gradient(160deg, #9c2b36, var(--xmas-wine) 45%, #5a1019);
+  background: linear-gradient(165deg, #188f30, #0d6b23 62%, #0a4416);
 }
 
 /* ---- secondary actions, links and states take the forest tone ---- */
 .season .xmas-btn--green {
-  background: var(--xmas-forest);
+  position: relative;
+  overflow: hidden;
+  background: var(--xmas-green);
   color: var(--xmas-cream) !important;
-  border-color: var(--xmas-forest);
+  border-color: var(--xmas-green);
 }
 .season .xmas-btn--green:hover {
-  background: #2c5241;
-  border-color: #2c5241;
+  background: #137a28;
+  border-color: #137a28;
   color: var(--xmas-cream) !important;
+}
+
+/* ---- snow dots on every button ---- */
+.season .xmas-btn::after,
+.season .xmas-btn--green::after,
+.season button.bg-lime::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 92%) 0 1.1px, transparent 1.7px),
+    radial-gradient(circle, rgb(255 255 255 / 62%) 0 1.5px, transparent 2.2px);
+  background-size: 19px 17px, 31px 27px;
+  background-position: 5px 6px, 14px 11px;
+  background-repeat: repeat;
+}
+.season button.bg-lime {
+  position: relative;
+  overflow: hidden;
+  color: var(--xmas-cream) !important;
+}
+.season .bg-lime {
+  color: var(--xmas-cream);
 }
 .season header nav a:hover,
 .season footer a:hover {
@@ -490,4 +507,12 @@
 .season textarea:focus,
 .season select:focus {
   border-color: color-mix(in oklab, var(--xmas-forest) 55%, transparent);
+}
+
+/* the hero glow: olive instead of the pink brand haze while the season is on */
+.season .hf-glow {
+  opacity: 0.45;
+}
+.season .blob-a {
+  opacity: 0.5;
 }

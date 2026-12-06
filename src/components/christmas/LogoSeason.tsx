@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useSeason } from "@/lib/season";
-import { SnowCap, Star } from "./Decor";
+import { SnowCap } from "./Decor";
 
 /**
  * Seasonal dressing *around* the wordmark. The logo image itself is untouched:
@@ -15,7 +15,6 @@ export function LogoSeason({ children, className = "" }: { children: ReactNode; 
     <span className={`xmas-logo ${className}`}>
       {children}
       <SnowCap className="xmas-logo__snow" />
-      <Star className="xmas-logo__star" />
     </span>
   );
 }

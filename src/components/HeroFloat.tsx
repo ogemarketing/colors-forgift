@@ -380,7 +380,7 @@ export function HeroFloat() {
 
         <div
           className="hf-glow pointer-events-none absolute -start-40 -top-40 h-[34rem] w-[34rem] rounded-full opacity-30 blur-3xl"
-          style={{ background: "var(--gradient-logo)" }}
+          style={{ background: "var(--wash)" }}
           aria-hidden="true"
         />
 

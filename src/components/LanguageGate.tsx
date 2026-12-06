@@ -14,7 +14,7 @@ export function LanguageGate() {
       <ButterflyField count={7} />
       <div
         className="pointer-events-none absolute -start-24 -top-24 h-96 w-96 blob-a opacity-40"
-        style={{ background: "var(--gradient-logo)", filter: "blur(40px)" }}
+        style={{ background: "var(--wash)", filter: "blur(40px)" }}
       />
       <div className="relative w-full max-w-lg text-center">
         <img src={logo} alt="Colors" className="mx-auto h-24 w-auto" />

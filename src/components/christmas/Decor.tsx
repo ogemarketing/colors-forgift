@@ -11,29 +11,6 @@ const GOLD_LIGHT = "#D8B87E";
 const WINE = "#7A1E28";
 const OXBLOOD = "#4A0E14";
 
-/** Gold Christmas star, five points, with a warm sheen. */
-export function Star({ className }: Props) {
-  return (
-    <svg className={className} viewBox="0 0 100 100" aria-hidden="true">
-      <defs>
-        <linearGradient id="xmas-star" x1="0" y1="0" x2="0.85" y2="1">
-          <stop offset="0" stopColor="#FFF3C4" />
-          <stop offset="0.45" stopColor="#F0C052" />
-          <stop offset="1" stopColor="#C68F1C" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M50 4l13.6 29.9 32.4 3.4-24.3 21.8 6.8 32-28.5-16.5-28.5 16.5 6.8-32L4 37.3l32.4-3.4z"
-        fill="url(#xmas-star)"
-        stroke="#A5761D"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-      <path d="M50 13l9.4 20.7 22.4 2.3" stroke="#FFFDF0" strokeWidth="1.8" fill="none" opacity="0.7" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 /** Snow that has settled along the baseline of the wordmark. */
 export function SnowCap({ className }: Props) {
   const drifts = [
