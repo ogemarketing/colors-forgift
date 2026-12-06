@@ -364,7 +364,6 @@
   --xmas-gold: #b08d57;
   --xmas-taupe: #c9a79b;
   --xmas-cream: #fbf6ee;
-  --xmas-serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
 }
 
 /* ---- snowfall: transform/opacity only, one compositor layer per flake ---- */
@@ -381,7 +380,7 @@
   top: -10vh;
   border-radius: 9999px;
   background: #fff;
-  box-shadow: 0 0 5px rgb(255 255 255 / 55%);
+  box-shadow: 0 1px 4px rgb(74 90 110 / 28%);
   animation: xmas-fall var(--xmas-flake-dur, 20s) linear infinite;
   animation-delay: var(--xmas-flake-delay, 0s);
   will-change: transform;
@@ -395,53 +394,50 @@
   }
 }
 
-/* ---- ribbon band + thin gold frame ---- */
-.xmas-ribbon {
+/* ---- wordmark dressing (logo image itself is untouched) ---- */
+.xmas-logo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.xmas-logo__snow {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -5px;
+  height: 10px;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgb(74 90 110 / 35%));
+}
+.xmas-logo__bow {
+  position: absolute;
+  top: -13px;
+  inset-inline-end: -14px;
+  width: 42px;
+  height: 29px;
+  pointer-events: none;
+}
+.xmas-logo__ball {
+  position: absolute;
+  top: -30px;
+  inset-inline-start: -13px;
+  width: 18px;
+  height: 56px;
+  pointer-events: none;
+}
+
+/* ---- one quiet forest-green strip along the top edge ---- */
+.xmas-strip {
   position: fixed;
   inset-inline: 0;
   top: 0;
-  height: 7px;
+  height: 3px;
   z-index: 45;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    var(--xmas-gold) 0 1px,
-    var(--xmas-wine) 1px 6px,
-    var(--xmas-gold) 6px 7px
-  );
-}
-.xmas-frame {
-  position: fixed;
-  inset: 9px;
-  z-index: 45;
-  pointer-events: none;
-  border: 1px solid color-mix(in oklab, var(--xmas-gold) 65%, transparent);
-  border-radius: 3px;
+  background: linear-gradient(90deg, var(--xmas-forest), #2c5241 50%, var(--xmas-forest));
 }
 
-/* ---- seasonal type: high-contrast serif for latin headings ---- */
-.season :is(h1, h2, h3),
-.season .display-huge {
-  font-family: var(--xmas-serif);
-  font-weight: 600;
-  letter-spacing: 0.005em;
-}
-[dir="rtl"] .season :is(h1, h2, h3),
-[dir="rtl"] .season .display-huge {
-  font-family: "Baloo Bhaijaan 2", var(--font-sans);
-  letter-spacing: 0;
-}
-
-/* ---- thin gold rule under seasonal headings ---- */
-.xmas-rule {
-  display: block;
-  width: min(220px, 62%);
-  height: 10px;
-  margin: 0.7rem auto 0;
-  opacity: 0.95;
-}
-
-/* ---- primary buttons: wine ground, gold hairline ---- */
+/* ---- primary buttons: wine ground, gold hairline (as built) ---- */
 .season .xmas-btn {
   position: relative;
   background: linear-gradient(160deg, #8c2530, var(--xmas-wine) 55%, var(--xmas-oxblood));
@@ -462,144 +458,24 @@
 .season .xmas-btn:hover {
   background: linear-gradient(160deg, #9c2b36, var(--xmas-wine) 45%, #5a1019);
 }
-.season .xmas-btn--ghost {
+
+/* ---- secondary actions, links and states take the forest tone ---- */
+.season .xmas-btn--green {
   background: color-mix(in oklab, var(--xmas-cream) 94%, transparent);
-  color: var(--xmas-oxblood) !important;
-  border: 1px solid color-mix(in oklab, var(--xmas-gold) 75%, transparent);
+  color: var(--xmas-forest) !important;
+  border-color: color-mix(in oklab, var(--xmas-forest) 55%, transparent);
 }
-.season .xmas-btn--ghost:hover {
-  background: var(--xmas-cream);
-  color: var(--xmas-oxblood) !important;
+.season .xmas-btn--green:hover {
+  background: var(--xmas-forest);
+  border-color: var(--xmas-forest);
+  color: var(--xmas-cream) !important;
 }
-
-/* ---- wordmark dressing (logo image itself is untouched) ---- */
-.xmas-logo {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
+.season header nav a:hover,
+.season footer a:hover {
+  color: var(--xmas-forest);
 }
-.xmas-logo__snow {
-  position: absolute;
-  left: 2%;
-  right: 2%;
-  bottom: -3px;
-  height: 11px;
-  pointer-events: none;
-  filter: drop-shadow(0 1px 1px rgb(31 58 46 / 25%));
-}
-.xmas-logo__bow {
-  position: absolute;
-  top: -13px;
-  inset-inline-end: -14px;
-  width: 42px;
-  height: 29px;
-  pointer-events: none;
-}
-.xmas-logo__ball {
-  position: absolute;
-  top: -30px;
-  inset-inline-start: -13px;
-  width: 18px;
-  height: 56px;
-  pointer-events: none;
-}
-
-/* ---- hero dressing ---- */
-.xmas-hero-garland {
-  position: absolute;
-  top: 0;
-  inset-inline: 0;
-  width: 100%;
-  height: 58px;
-  z-index: 8;
-  pointer-events: none;
-}
-.xmas-hero-ball {
-  position: absolute;
-  top: 0;
-  width: 30px;
-  height: 84px;
-  z-index: 9;
-  pointer-events: none;
-  transform-origin: top center;
-  animation: xmas-sway 7.5s ease-in-out infinite;
-}
-.xmas-hero-ball--start {
-  inset-inline-start: 5%;
-}
-.xmas-hero-ball--end {
-  inset-inline-end: 6%;
-  animation-delay: -3.4s;
-}
-@keyframes xmas-sway {
-  0%,
-  100% {
-    transform: rotate(-2.6deg);
-  }
-  50% {
-    transform: rotate(2.6deg);
-  }
-}
-.xmas-hero-bloom {
-  position: absolute;
-  bottom: 6px;
-  inset-inline-start: 4%;
-  width: 76px;
-  height: 76px;
-  z-index: 6;
-  opacity: 0.92;
-  pointer-events: none;
-}
-@media (max-width: 640px) {
-  .xmas-hero-garland {
-    height: 42px;
-  }
-  .xmas-hero-ball {
-    width: 22px;
-    height: 62px;
-  }
-  .xmas-hero-bloom {
-    width: 54px;
-    height: 54px;
-  }
-}
-
-.xmas-rule--start {
-  margin-inline: 0 auto;
-}
-
-/* ---- season: the hero turns into the dark-luxury ground from the references ---- */
-.season .hf-stage {
-  background:
-    radial-gradient(120% 78% at 50% -12%, #63141f 0%, #4a0e14 34%, #330c12 66%, #1f3a2e 100%);
-}
-.season .hf-stage h1 {
-  color: var(--xmas-cream);
-}
-.season .hf-eyebrow {
-  color: var(--xmas-gold);
-}
-.season .hf-glow {
-  opacity: 0.14;
-}
-.season .hf-frame {
-  border-color: var(--xmas-cream);
-  box-shadow:
-    0 22px 45px -18px rgb(0 0 0 / 55%),
-    0 0 0 1.5px color-mix(in oklab, var(--xmas-gold) 55%, transparent);
-}
-
-/* keep the header readable over the seasonal hero */
-.season header {
-  background: color-mix(in oklab, var(--xmas-cream) 94%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid color-mix(in oklab, var(--xmas-gold) 45%, transparent);
-}
-
-/* seasonal recolour of the hero's brand props so nothing bright yellow fights the palette */
-.season .hf-cloud g {
-  fill: var(--xmas-gold);
-}
-.season .hf-spark {
-  color: var(--xmas-gold);
+.season input:focus,
+.season textarea:focus,
+.season select:focus {
+  border-color: color-mix(in oklab, var(--xmas-forest) 55%, transparent);
 }

@@ -8,7 +8,6 @@ import { useHeroOverrides } from "@/lib/cloud";
 import { asset } from "@/lib/asset";
 import { useSeason } from "@/lib/season";
 import { LogoSeason } from "@/components/christmas/LogoSeason";
-import { Garland, GoldRule, Ornament, Poinsettia } from "@/components/christmas/Decor";
 
 /**
  * Floating video windows around the Colors logo. Every window is the same size,
@@ -377,14 +376,7 @@ export function HeroFloat() {
         aria-label="Colors"
       >
         <style>{CSS}</style>
-        {season.active && (
-          <>
-            <Garland className="xmas-hero-garland" />
-            <Ornament className="xmas-hero-ball xmas-hero-ball--start" tone="wine" />
-            <Ornament className="xmas-hero-ball xmas-hero-ball--end" tone="gold" />
-            <Poinsettia className="xmas-hero-bloom" />
-          </>
-        )}
+
         <div
           className="hf-glow pointer-events-none absolute -start-40 -top-40 h-[34rem] w-[34rem] rounded-full opacity-30 blur-3xl"
           style={{ background: "var(--gradient-logo)" }}
@@ -471,7 +463,6 @@ export function HeroFloat() {
           <p className="hf-eyebrow mt-4 text-xs font-bold uppercase tracking-[0.3em] text-orange">
             {ar ? "أكتر من مجرد هدية" : "More Than Gifts"}
           </p>
-          {season.active && <GoldRule className="xmas-rule" />}
           <h1 className="mt-2 font-display text-lg leading-tight sm:text-xl">
             {ar
               ? "لاقي الهدية المظبوطة لكل شخص ومناسبة."
@@ -486,7 +477,7 @@ export function HeroFloat() {
             </Link>
             <Link
               to="/shop"
-              className={`inline-flex items-center gap-2 rounded-full border-2 px-5 py-3 text-sm font-bold ${season.active ? "xmas-btn--ghost border-transparent" : "border-ink bg-cream/80 hover:bg-ink hover:text-cream"}`}
+              className={`inline-flex items-center gap-2 rounded-full border-2 px-5 py-3 text-sm font-bold ${season.active ? "xmas-btn--green" : "border-ink bg-cream/80 hover:bg-ink hover:text-cream"}`}
             >
               {ar ? "اتفرج على المتجر" : "Shop Colors"}
             </Link>

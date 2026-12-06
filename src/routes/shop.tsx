@@ -4,8 +4,6 @@ import { X } from "lucide-react";
 import { useLang, label, tagLabels } from "@/lib/i18n";
 import { budgetOf, useCatalog } from "@/lib/store";
 import { ProductCard } from "@/components/ProductCard";
-import { useSeason } from "@/lib/season";
-import { GoldRule } from "@/components/christmas/Decor";
 
 export const Route = createFileRoute("/shop")({
   head: () => ({
@@ -30,7 +28,6 @@ function ShopPage() {
   const catalog = useCatalog();
   const [q, setQ] = useState("");
   const [f, setF] = useState<Filters>({});
-  const season = useSeason();
   const ar = lang === "ar";
 
   const list = useMemo(() => {
@@ -62,7 +59,6 @@ function ShopPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
       <h1 className="display-huge text-4xl sm:text-6xl">{t("shop.title")}</h1>
-      {season.active && <GoldRule className="xmas-rule xmas-rule--start" />}
       <p className="mt-3 text-ink-soft">
         {list.length} {t("shop.results")}
       </p>

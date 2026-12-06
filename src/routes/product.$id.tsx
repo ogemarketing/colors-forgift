@@ -10,7 +10,7 @@ import { products } from "@/data/products";
 import { waLink } from "@/data/site";
 import { ProductCard } from "@/components/ProductCard";
 import { useSeason } from "@/lib/season";
-import { Bow, GoldRule } from "@/components/christmas/Decor";
+import { Bow } from "@/components/christmas/Decor";
 
 export const Route = createFileRoute("/product/$id")({
   loader: ({ params }) => {
@@ -119,7 +119,6 @@ function ProductPage() {
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange">{label("category", p.cat, lang)}</p>
           <h1 className="mt-2 display-huge text-4xl sm:text-5xl">{name}</h1>
-          {season.active && <GoldRule className="xmas-rule xmas-rule--start" />}
           <p className="mt-4 text-lg text-ink-soft">{ar ? p.descAr : p.desc}</p>
           <p className="mt-6 font-display text-3xl">
             {p.price} <span className="text-lg text-ink-soft">{t("p.egp")}</span>
@@ -168,8 +167,8 @@ function ProductPage() {
             </button>
             <button
               onClick={() => wish.toggle(p.id)}
-              className={`inline-flex items-center gap-2 rounded-full border-2 border-ink px-5 py-3 font-bold ${
-                wish.has(p.id) ? "bg-pink text-white" : ""
+              className={`inline-flex items-center gap-2 rounded-full border-2 px-5 py-3 font-bold ${
+                wish.has(p.id) ? "border-ink bg-pink text-white" : season.active ? "xmas-btn--green" : "border-ink"
               }`}
             >
               <Heart className={`h-4 w-4 ${wish.has(p.id) ? "fill-current" : ""}`} />
