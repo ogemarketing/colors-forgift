@@ -358,6 +358,8 @@
  * ------------------------------------------------------------------ */
 
 .season {
+  /* her call: every orange on the site becomes a strong red while the season is on */
+  --orange: #d81e28;
   --xmas-oxblood: #4a0e14;
   --xmas-wine: #7a1e28;
   --xmas-forest: #1f3a2e;
@@ -379,10 +381,15 @@
   position: absolute;
   top: -10vh;
   border-radius: 9999px;
-  background: #ffffff;
-  box-shadow:
-    0 0 0 1px rgb(90 110 135 / 18%),
-    0 1px 3px rgb(60 80 105 / 45%);
+  /* soft dot: solid core, fading edge, and a blurred shadow for body on cream */
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgb(255 255 255 / 100%) 0%,
+    rgb(255 255 255 / 95%) 40%,
+    rgb(255 255 255 / 62%) 68%,
+    rgb(255 255 255 / 0%) 100%
+  );
+  box-shadow: 0 2px 8px rgb(78 98 126 / 30%);
   animation: xmas-fall var(--xmas-flake-dur, 20s) linear infinite;
   animation-delay: var(--xmas-flake-delay, 0s);
   will-change: transform;
@@ -411,13 +418,15 @@
   pointer-events: none;
   filter: drop-shadow(0 1px 2px rgb(74 90 110 / 35%));
 }
-.xmas-logo__bow {
+.xmas-logo__star {
   position: absolute;
-  top: -13px;
-  inset-inline-end: -14px;
-  width: 42px;
-  height: 29px;
+  top: -16%;
+  inset-inline-end: -7%;
+  height: 56%;
+  width: auto;
+  aspect-ratio: 1;
   pointer-events: none;
+  filter: drop-shadow(0 1px 4px rgb(150 110 30 / 40%));
 }
 .xmas-logo__ball {
   position: absolute;

@@ -22,12 +22,12 @@ function makeFlakes(count: number): Flake[] {
   };
   return Array.from({ length: count }, () => ({
     left: rnd() * 100,
-    size: 3.5 + rnd() * 5.5,
+    size: 4 + rnd() * rnd() * 10,
     delay: -rnd() * 20,
     dur: 15 + rnd() * 15,
     drift: (rnd() - 0.5) * 80,
-    opacity: 0.6 + rnd() * 0.4,
-    soft: rnd() > 0.82,
+    opacity: 0.62 + rnd() * 0.38,
+    soft: rnd() > 0.7,
   }));
 }
 

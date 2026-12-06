@@ -15,6 +15,8 @@ export const site = {
   sheetCsvUrl:
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vSmYxvx4a3rHiTOZjpon1uIxe8d7MdojSgE0RNY1z_4pM5E3E5gmoXk1zfv8Y2EsJFbhP2UzxnnOdyK/pub?gid=0&single=true&output=csv",
   logoUrl: asset(logo.url),
+  /** the same wordmark, hue-shifted to a strong red for the Christmas season */
+  logoRedUrl: asset("/__l5e/assets-v1/77b84e0f-5fb4-4520-833c-292cd2bddc7e/colors-wordmark-red.png"),
   butterflyUrl: asset(butterfly.url),
   founderUrl: asset(founder.url),
 };
