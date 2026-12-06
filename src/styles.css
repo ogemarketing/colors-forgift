@@ -379,8 +379,10 @@
   position: absolute;
   top: -10vh;
   border-radius: 9999px;
-  background: #fff;
-  box-shadow: 0 1px 4px rgb(74 90 110 / 28%);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgb(90 110 135 / 18%),
+    0 1px 3px rgb(60 80 105 / 45%);
   animation: xmas-fall var(--xmas-flake-dur, 20s) linear infinite;
   animation-delay: var(--xmas-flake-delay, 0s);
   will-change: transform;
@@ -431,10 +433,11 @@
   position: fixed;
   inset-inline: 0;
   top: 0;
-  height: 3px;
+  height: 6px;
   z-index: 45;
   pointer-events: none;
-  background: linear-gradient(90deg, var(--xmas-forest), #2c5241 50%, var(--xmas-forest));
+  background: var(--xmas-forest);
+  box-shadow: 0 1px 0 rgb(31 58 46 / 35%);
 }
 
 /* ---- primary buttons: wine ground, gold hairline (as built) ---- */
@@ -461,13 +464,13 @@
 
 /* ---- secondary actions, links and states take the forest tone ---- */
 .season .xmas-btn--green {
-  background: color-mix(in oklab, var(--xmas-cream) 94%, transparent);
-  color: var(--xmas-forest) !important;
-  border-color: color-mix(in oklab, var(--xmas-forest) 55%, transparent);
+  background: var(--xmas-forest);
+  color: var(--xmas-cream) !important;
+  border-color: var(--xmas-forest);
 }
 .season .xmas-btn--green:hover {
-  background: var(--xmas-forest);
-  border-color: var(--xmas-forest);
+  background: #2c5241;
+  border-color: #2c5241;
   color: var(--xmas-cream) !important;
 }
 .season header nav a:hover,

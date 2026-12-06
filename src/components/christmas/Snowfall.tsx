@@ -22,12 +22,12 @@ function makeFlakes(count: number): Flake[] {
   };
   return Array.from({ length: count }, () => ({
     left: rnd() * 100,
-    size: 2 + rnd() * 4,
+    size: 3.5 + rnd() * 5.5,
     delay: -rnd() * 20,
-    dur: 16 + rnd() * 16,
-    drift: (rnd() - 0.5) * 70,
-    opacity: 0.32 + rnd() * 0.5,
-    soft: rnd() > 0.72,
+    dur: 15 + rnd() * 15,
+    drift: (rnd() - 0.5) * 80,
+    opacity: 0.6 + rnd() * 0.4,
+    soft: rnd() > 0.82,
   }));
 }
 
@@ -45,7 +45,7 @@ export function Snowfall() {
     const decide = () => {
       setAllowed(!reduce.matches);
       const w = window.innerWidth;
-      setCount(w < 640 ? 16 : w < 1024 ? 24 : 34);
+      setCount(w < 640 ? 30 : w < 1024 ? 46 : 64);
     };
     decide();
     reduce.addEventListener("change", decide);
