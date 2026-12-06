@@ -94,7 +94,7 @@ function ProductPage() {
                 {ar ? "الصورة قريبًا" : "Photo coming soon"}
               </div>
             )}
-            {season.active && <Bow className="absolute start-4 top-4 h-10 w-14 drop-shadow" />}
+            {season.active && <Bow className="absolute start-4 top-4 h-14 w-20 drop-shadow-lg" />}
           </div>
           {p.images.length > 1 && (
             <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={ar ? "صور المنتج" : "Product photos"}>
