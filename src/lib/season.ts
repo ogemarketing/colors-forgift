@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useCloud } from "@/lib/cloud";
+import { site } from "@/data/site";
 
 /**
  * Seasonal dressing (Christmas) is a *config*, never hardcoded into the pages.
@@ -116,4 +117,10 @@ export function useSeason(): { active: boolean; config: SeasonConfig } {
   }, []);
 
   return { active: today ? isSeasonActive(config, today) : false, config };
+}
+
+/** The wordmark to use right now: the red one in season, the original outside it. */
+export function useSeasonLogo(): string {
+  const { active } = useSeason();
+  return active ? site.logoRedUrl : site.logoUrl;
 }
