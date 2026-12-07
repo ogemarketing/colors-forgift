@@ -372,7 +372,7 @@ export function HeroFloat() {
   return (
     <div ref={wrapRef} className="relative" style={{ height: "calc((100svh - 4.5rem) * 1.7)" }}>
       <section
-        className={`hf-stage sticky isolate flex min-h-[600px] items-center justify-center overflow-hidden bg-cream ${season.active ? "xmas-lineart" : ""}`}
+        className="hf-stage sticky isolate flex min-h-[600px] items-center justify-center overflow-hidden bg-cream"
         style={{ height: "calc(100svh - 4.5rem)", top: "4.5rem" }}
         aria-label="Colors"
       >

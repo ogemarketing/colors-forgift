@@ -179,8 +179,8 @@ function Index() {
       </Section>
 
       {/* PINTEREST INSPO */}
-      <Section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-        <div className="relative overflow-hidden rounded-[2rem] border-2 border-ink bg-pink/20 p-8 sm:p-12">
+      <Section className={`mx-auto max-w-7xl px-4 py-20 sm:px-6 ${season.active ? "xmas-lineart" : ""}`}>
+        <div className={`relative overflow-hidden rounded-[2rem] border-2 border-ink p-8 sm:p-12 ${season.active ? "xmas-solid-card" : "bg-pink/20"}`}>
           <Butterfly className="pointer-events-none absolute -start-6 -top-6 h-32 w-32 text-ink/10 animate-float-soft" />
           <div className="relative flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-xl">

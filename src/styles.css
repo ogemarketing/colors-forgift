@@ -510,6 +510,11 @@
   background-color: var(--xmas-cream);
 }
 
+/* a card that sits on the line-art ground keeps its own colour instead of showing the artwork through */
+.season .xmas-solid-card {
+  background-color: color-mix(in oklab, var(--color-pink) 22%, var(--xmas-cream));
+}
+
 /* a finer scale of the same artwork, for the frame around a product photo */
 .season .xmas-lineart--fine {
   background-size: 300px auto;

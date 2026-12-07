@@ -193,7 +193,7 @@ function ProductPage() {
       </div>
 
       {related.length > 0 && (
-        <section className="mt-20">
+        <section className={`mt-20 ${season.active ? "xmas-lineart" : ""}`}>
           <h2 className="display-huge text-3xl">{t("p.related")}</h2>
           <div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-3">
             {related.map((r, i) => (
