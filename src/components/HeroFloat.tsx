@@ -477,7 +477,7 @@ export function HeroFloat() {
             </Link>
             <Link
               to="/shop"
-              className={`inline-flex items-center gap-2 rounded-full border-2 px-5 py-3 text-sm font-bold ${season.active ? "xmas-btn--green" : "border-ink bg-cream/80 hover:bg-ink hover:text-cream"}`}
+              className={`inline-flex items-center gap-2 rounded-full border-2 px-5 py-3 text-sm font-bold ${season.active ? "xmas-btn--cream" : "border-ink bg-cream/80 hover:bg-ink hover:text-cream"}`}
             >
               {ar ? "اتفرج على المتجر" : "Shop Colors"}
             </Link>

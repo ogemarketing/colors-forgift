@@ -284,7 +284,7 @@ function Index() {
               href={waLink(ar ? "أهلاً! عايز هدية مخصوصة" : "Hi Colors! I'd like a custom gift.")}
               target="_blank"
               rel="noreferrer"
-              className={`inline-flex items-center gap-2 rounded-full px-6 py-3.5 font-bold transition-transform hover:-translate-y-0.5 ${season.active ? "xmas-btn--green" : "border-2 border-white"}`}
+              className={`inline-flex items-center gap-2 rounded-full px-6 py-3.5 font-bold transition-transform hover:-translate-y-0.5 ${season.active ? "xmas-btn--cream" : "border-2 border-white"}`}
             >
               <MessageCircle className="h-4 w-4" /> {t("p.ask")}
             </a>

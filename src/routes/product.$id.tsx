@@ -166,7 +166,7 @@ function ProductPage() {
             <button
               onClick={() => wish.toggle(p.id)}
               className={`inline-flex items-center gap-2 rounded-full border-2 px-5 py-3 font-bold ${
-                wish.has(p.id) ? "border-ink bg-pink text-white" : season.active ? "xmas-btn--green" : "border-ink"
+                wish.has(p.id) ? "border-ink bg-pink text-white" : season.active ? "xmas-btn--cream" : "border-ink"
               }`}
             >
               <Heart className={`h-4 w-4 ${wish.has(p.id) ? "fill-current" : ""}`} />
@@ -180,7 +180,7 @@ function ProductPage() {
               )}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-lime px-5 py-3 font-bold text-ink"
+              className={`inline-flex items-center gap-2 rounded-full px-5 py-3 font-bold ${season.active ? "xmas-btn--cream" : "bg-lime text-ink"}`}
             >
               <MessageCircle className="h-4 w-4" /> {t("p.ask")}
             </a>

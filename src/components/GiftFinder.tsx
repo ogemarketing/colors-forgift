@@ -7,6 +7,7 @@ import { budgetOf, useCatalog } from "@/lib/store";
 import { waLink } from "@/data/site";
 import { ProductCard } from "@/components/ProductCard";
 import { Butterfly } from "@/components/Butterfly";
+import { useSeason } from "@/lib/season";
 
 type Answers = {
   recipient?: Recipient | "any";
@@ -28,6 +29,7 @@ function score(p: Product, a: Answers) {
 }
 
 export function GiftFinder({ compact = false }: { compact?: boolean }) {
+  const season = useSeason();
   const { t, lang } = useLang();
   const catalog = useCatalog();
   const [step, setStep] = useState(0);
@@ -139,11 +141,17 @@ export function GiftFinder({ compact = false }: { compact?: boolean }) {
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             {limit < (results.length || catalog.length) && (
-              <button onClick={() => setLimit((l) => l + 6)} className="rounded-full bg-ink px-6 py-3 font-bold text-cream">
+              <button
+                onClick={() => setLimit((l) => l + 6)}
+                className={`rounded-full px-6 py-3 font-bold ${season.active ? "xmas-btn" : "bg-ink text-cream"}`}
+              >
                 {t("gf.more")}
               </button>
             )}
-            <Link to="/shop" className="rounded-full border-2 border-ink px-6 py-3 font-bold hover:bg-ink hover:text-cream">
+            <Link
+              to="/shop"
+              className={`rounded-full px-6 py-3 font-bold ${season.active ? "xmas-btn--cream" : "border-2 border-ink hover:bg-ink hover:text-cream"}`}
+            >
               {t("shop.title")}
             </Link>
           </div>

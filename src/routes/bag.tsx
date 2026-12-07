@@ -3,6 +3,7 @@ import { MessageCircle, Trash2 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { useCart, useCatalog } from "@/lib/store";
 import { waLink } from "@/data/site";
+import { useSeason } from "@/lib/season";
 
 export const Route = createFileRoute("/bag")({
   head: () => ({
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/bag")({
 });
 
 function BagPage() {
+  const season = useSeason();
   const { t, lang } = useLang();
   const ar = lang === "ar";
   const catalog = useCatalog();
@@ -74,14 +76,17 @@ function BagPage() {
               {ar ? "الإجمالي" : "Total"} · <span className="text-orange">{total} {t("p.egp")}</span>
             </p>
             <div className="flex flex-wrap gap-3">
-              <button onClick={clear} className="rounded-full border-2 border-ink/20 px-5 py-3 text-sm font-bold hover:border-ink">
+              <button
+                onClick={clear}
+                className={`rounded-full px-5 py-3 text-sm font-bold ${season.active ? "xmas-btn--cream" : "border-2 border-ink/20 hover:border-ink"}`}
+              >
                 {t("shop.clear")}
               </button>
               <a
                 href={waLink(message)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-bold text-cream"
+                className={`inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold ${season.active ? "xmas-btn" : "bg-ink text-cream"}`}
               >
                 <MessageCircle className="h-4 w-4" /> {t("f.send")}
               </a>

@@ -337,6 +337,16 @@
   animation: scallop-roll 4s linear infinite;
 }
 
+/* on a phone the press has to be felt through a thumb, not a cursor */
+@media (hover: none) {
+  .season .xmas-btn:active,
+  .season .xmas-btn--green:active,
+  .season .xmas-btn--cream:active {
+    transform: translateY(1.5px) scale(0.95);
+    filter: brightness(0.95);
+    box-shadow: 0 4px 10px -10px rgb(20 6 4 / 45%);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -489,6 +499,69 @@
   background: #137a28;
   border-color: #137a28;
   color: var(--xmas-cream) !important;
+}
+
+/* ---- button motion: a small lift, a soft press, quick and calm ---- */
+.season .xmas-btn,
+.season .xmas-btn--green,
+.season .xmas-btn--cream {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 170ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 170ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+@media (hover: hover) {
+  .season .xmas-btn:hover,
+  .season .xmas-btn--green:hover,
+  .season .xmas-btn--cream:hover {
+    transform: translateY(-1.5px);
+  }
+  .season .xmas-btn:hover {
+    box-shadow:
+      0 0 0 3px color-mix(in oklab, var(--xmas-gold) 18%, transparent),
+      0 18px 30px -20px #0b4d18;
+  }
+  .season .xmas-btn--cream:hover {
+    box-shadow: 0 18px 30px -22px rgb(20 6 4 / 50%);
+  }
+}
+.season .xmas-btn:active,
+.season .xmas-btn--green:active,
+.season .xmas-btn--cream:active {
+  /* clearly felt under a thumb on a phone, still calm */
+  transform: translateY(1px) scale(0.965);
+  box-shadow: 0 6px 14px -12px rgb(20 6 4 / 45%);
+  transition-duration: 80ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .season .xmas-btn,
+  .season .xmas-btn--green,
+  .season .xmas-btn--cream {
+    transition: background-color 120ms ease;
+  }
+  .season .xmas-btn:hover,
+  .season .xmas-btn--green:hover,
+  .season .xmas-btn--cream:hover,
+  .season .xmas-btn:active,
+  .season .xmas-btn--green:active,
+  .season .xmas-btn--cream:active {
+    transform: none;
+  }
+}
+
+/* ---- the partner of a green button: solid cream, dark text ---- */
+.season .xmas-btn--cream {
+  position: relative;
+  background: var(--xmas-cream);
+  color: var(--color-ink) !important;
+  border: 1px solid color-mix(in oklab, var(--color-ink) 22%, transparent);
+  box-shadow: 0 14px 26px -22px rgb(20 6 4 / 45%);
+}
+.season .xmas-btn--cream:hover {
+  background: #fffdf8;
 }
 
 /* ---- snow dots on every button ---- */

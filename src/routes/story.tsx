@@ -3,6 +3,7 @@ import { MessageCircle } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { site, waLink } from "@/data/site";
 import { Butterfly } from "@/components/Butterfly";
+import { useSeason } from "@/lib/season";
 
 export const Route = createFileRoute("/story")({
   head: () => ({
@@ -59,6 +60,7 @@ const faqs = [
 ];
 
 function StoryPage() {
+  const season = useSeason();
   const { t, lang } = useLang();
   const ar = lang === "ar";
 
@@ -113,10 +115,16 @@ function StoryPage() {
           ))}
         </div>
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link to="/shop" className="rounded-full bg-ink px-6 py-3 font-bold text-cream">
+          <Link
+            to="/shop"
+            className={`rounded-full px-6 py-3 font-bold ${season.active ? "xmas-btn" : "bg-ink text-cream"}`}
+          >
             {t("nav.shop")}
           </Link>
-          <Link to="/custom" className="rounded-full border-2 border-ink px-6 py-3 font-bold hover:bg-ink hover:text-cream">
+          <Link
+            to="/custom"
+            className={`rounded-full px-6 py-3 font-bold ${season.active ? "xmas-btn--cream" : "border-2 border-ink hover:bg-ink hover:text-cream"}`}
+          >
             {t("nav.custom")}
           </Link>
         </div>
