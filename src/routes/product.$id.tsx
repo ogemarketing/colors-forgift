@@ -85,9 +85,9 @@ function ProductPage() {
       </Button>
       <div className="grid gap-10 lg:grid-cols-2">
         <div>
-          <div className="relative aspect-square overflow-hidden rounded-[2rem] border-2 border-ink bg-yellow/20">
+          <div className={`relative aspect-square overflow-hidden rounded-[2rem] border-2 border-ink ${season.active ? "xmas-lineart xmas-lineart--fine p-4" : "bg-yellow/20"}`}>
             {mainImage ? (
-              <img src={mainImage} alt={name} className="h-full w-full object-cover" />
+              <img src={mainImage} alt={name} className={`h-full w-full object-cover ${season.active ? "rounded-[1.5rem]" : ""}`} />
             ) : (
               <div className="flex h-full items-center justify-center text-sm text-ink-soft">
                 {ar ? "الصورة قريبًا" : "Photo coming soon"}

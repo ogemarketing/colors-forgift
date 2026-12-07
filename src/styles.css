@@ -501,6 +501,20 @@
   color: var(--xmas-cream) !important;
 }
 
+/* ---- the cream + gold line-art pattern: a soft ground for hero, gift and selected sections ---- */
+.season .xmas-lineart {
+  background-image: url("/brand/xmas-lineart.webp");
+  background-repeat: repeat;
+  background-size: 560px auto;
+  background-position: center top;
+  background-color: var(--xmas-cream);
+}
+
+/* a finer scale of the same artwork, for the frame around a product photo */
+.season .xmas-lineart--fine {
+  background-size: 300px auto;
+}
+
 /* ---- button motion: a small lift, a soft press, quick and calm ---- */
 .season .xmas-btn,
 .season .xmas-btn--green,
