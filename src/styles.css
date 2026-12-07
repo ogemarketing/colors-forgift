@@ -635,3 +635,52 @@
   text-shadow: 0 1px 0 rgb(40 6 4 / 35%);
 }
 
+
+/* ---- velvet bow: the gift-wrapped marker and its untie animation ---- */
+.season .xmas-bow-card {
+  width: 46%;
+  max-width: 190px;
+  filter: drop-shadow(0 6px 10px rgb(60 8 14 / 32%));
+}
+
+.season .xmas-bow-sparkle {
+  animation: xmas-bow-twinkle 3s ease-in-out infinite;
+}
+
+@keyframes xmas-bow-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.season .xmas-quickview {
+  animation: xmas-quickview-in 220ms ease-out;
+}
+
+@keyframes xmas-quickview-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season .xmas-bow-sparkle {
+    animation: none;
+    opacity: 0.75;
+  }
+
+  .season .xmas-quickview {
+    animation: none;
+  }
+}

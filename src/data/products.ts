@@ -26,6 +26,8 @@ export type Product = {
   stock?: number;
   featured?: boolean;
   isNew?: boolean;
+  /** ISO timestamp of when the piece was added, so the December bow rule can use it. */
+  addedAt?: string;
   limited?: boolean;
   instagramUrl?: string;
 };

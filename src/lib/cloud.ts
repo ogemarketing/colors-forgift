@@ -14,7 +14,7 @@ export const BUCKET = "founder-content";
 
 export type CatRow = { key: string; en: string; ar: string; sort: number };
 export type HeroRow = { id: string; slot: number; path: string };
-export type ProductRow = { id: string; product: Product; archived: boolean };
+export type ProductRow = { id: string; product: Product; archived: boolean; addedAt?: string };
 export type CampaignRow = { id: string; data: Record<string, unknown>; active: boolean };
 
 export const HERO_SLOTS = [
@@ -84,7 +84,7 @@ export async function refreshCloud(): Promise<void> {
   const [p, c, h, s] = await Promise.all([
     supabase
       .from("catalog_products")
-      .select("product_id, data, sort_order, is_archived")
+      .select("product_id, data, sort_order, is_archived, updated_at")
       .order("sort_order"),
     supabase
       .from("product_categories")
@@ -107,7 +107,13 @@ export async function refreshCloud(): Promise<void> {
     return {
       id: r.product_id,
       archived: r.is_archived,
-      product: { ...d, id: r.product_id, images: (d.images ?? []).map(publicUrl) },
+      ...(r.updated_at ? { addedAt: r.updated_at as string } : {}),
+      product: {
+        ...d,
+        id: r.product_id,
+        images: (d.images ?? []).map(publicUrl),
+        ...(r.updated_at ? { addedAt: r.updated_at as string } : {}),
+      },
     };
   });
   const cats: CatRow[] = (c.data ?? []).map((r) => {
