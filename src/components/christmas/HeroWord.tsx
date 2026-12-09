@@ -58,13 +58,21 @@ function Deer() {
   return <img className="xmas-hero-deer" src={asset("/brand/xmas-deer.webp")} alt="" aria-hidden />;
 }
 
+/** Santa and his sleigh, cut from the same poster, entering from the left edge. */
+function Sleigh() {
+  return <img className="xmas-hero-sleigh" src={asset("/brand/xmas-sleigh.webp")} alt="" aria-hidden />;
+}
+
 export function HeroWord() {
   return (
     <div className="xmas-hero-word" aria-hidden>
-      <span className="xmas-hero-word__line">col</span>
-      <span className="xmas-hero-word__line">ors</span>
+      <span className="xmas-hero-word__line" data-text="col">col</span>
+      <span className="xmas-hero-word__line" data-text="ors">ors</span>
       <Lights />
-      <Deer />
+      <div className="xmas-hero-pair">
+        <Sleigh />
+        <Deer />
+      </div>
     </div>
   );
 }

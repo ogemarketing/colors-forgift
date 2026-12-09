@@ -742,15 +742,45 @@
 }
 
 .season .xmas-hero-word__line {
+  position: relative;
   display: block;
-  background-image: url("/brand/xmas-frost.webp"),
-    linear-gradient(180deg, #13781f 0%, #0f6420 58%, #0a4a17 100%);
-  background-size: 240px auto, 100% 100%;
-  background-repeat: repeat, no-repeat;
+  background-image: linear-gradient(180deg, #13781f 0%, #0f6420 58%, #0a4a17 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
+}
+
+/* Two frost layers: a barely-there grain over the whole letter, then the snow
+   itself piled on the top edge and thinning out towards the bottom, the way
+   snow settles on a raised letter in the poster. */
+.season .xmas-hero-word__line::before,
+.season .xmas-hero-word__line::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background-image: url("/brand/xmas-frost.webp");
+  background-repeat: repeat;
+  background-size: 240px auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  pointer-events: none;
+}
+
+.season .xmas-hero-word__line::before {
+  opacity: 0.07;
+}
+
+.season .xmas-hero-word__line::after {
+  /* two passes of the same frost, offset, so the snow reads as a pile on the
+     top edge instead of an even speckle over the whole letter */
+  background-image: url("/brand/xmas-frost.webp"), url("/brand/xmas-frost.webp");
+  background-position: 0 0, 37px 23px;
+  background-size: 112px auto, 112px auto;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 16%, rgb(0 0 0 / 50%) 32%, rgb(0 0 0 / 0%) 56%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 16%, rgb(0 0 0 / 50%) 32%, rgb(0 0 0 / 0%) 56%);
 }
 
 .season .xmas-hero-word__line + .xmas-hero-word__line {
@@ -781,15 +811,29 @@
   }
 }
 
+/* The pair sits on one line: the sleigh entering from the left edge, the deer
+   leaving through the right one, with the empty space the poster leaves between
+   them. Both are cut from the poster, so both keep its crop at the screen edge. */
+.season .xmas-hero-pair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: -14px;
+}
+
+.season .xmas-hero-sleigh {
+  width: 50%;
+  max-width: 204px;
+  height: auto;
+  margin-inline-start: -24px;
+}
+
 .season .xmas-hero-deer {
   width: 40%;
   max-width: 168px;
   height: auto;
-  margin-top: -10px;
-  /* the poster crops the deer at its own right edge, so the deer is set flush
-     with the edge of the screen and the crop reads as the deer leaving frame */
   margin-inline-end: -24px;
-  align-self: flex-end;
 }
 
 @media (prefers-reduced-motion: reduce) {
