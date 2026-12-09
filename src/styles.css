@@ -643,28 +643,25 @@
   filter: drop-shadow(0 6px 10px rgb(60 8 14 / 32%));
 }
 
-/* The two velvet ribbons she marked: straight across the photo, edge to edge,
-   so the bow reads as tied round the whole card rather than stuck on top. */
-.season .xmas-ribbon {
+/* The bow's two tails carried on to both edges of the photo: one flat velvet
+   band at exactly the height where the artwork's tails leave the cut, so the
+   bow and the band read as a single ribbon tied round the card. */
+.season .xmas-bow-tails {
   position: absolute;
   inset-inline: 0;
-  z-index: 5;
-  height: 12%;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 18%) 0%, rgb(255 255 255 / 0%) 26%),
-    linear-gradient(180deg, #8d2330 0%, #6d1a24 54%, #490d13 100%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 22%),
-    inset 0 -1px 0 rgb(0 0 0 / 34%),
-    0 5px 12px rgb(60 8 14 / 28%);
-}
-
-.season .xmas-ribbon--a {
-  top: 43%;
-}
-
-.season .xmas-ribbon--b {
-  top: 58%;
+  z-index: 6;
+  top: 19%;
+  height: 11.3%;
+  background: linear-gradient(
+    180deg,
+    #862635 0%,
+    #4d0209 14%,
+    #390107 48%,
+    #4a020a 80%,
+    #6b0512 94%,
+    #8a2b39 100%
+  );
+  box-shadow: 0 4px 10px rgb(60 8 14 / 26%);
 }
 
 /* the ribbon band, full bleed across the photo, with a velvet sheen */
@@ -723,4 +720,108 @@
   .season .xmas-quickview {
     animation: none;
   }
+}
+
+
+/* Christmas hero word: the poster's composition, built from the site's own
+   fonts and colours. Frost sits on the letters through background-clip, the
+   lights are one SVG cable, and the deer and sleigh are a flat pictogram. */
+.season .xmas-hero-word {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: "Plus Jakarta Sans", var(--font-sans);
+  font-weight: 800;
+  font-size: clamp(76px, 46vw, 190px);
+  line-height: 0.78;
+  letter-spacing: -0.055em;
+  text-transform: lowercase;
+  width: 100%;
+  filter: drop-shadow(0 10px 16px rgb(15 100 32 / 18%));
+}
+
+.season .xmas-hero-word__line {
+  display: block;
+  background-image: url("/brand/xmas-frost.webp"),
+    linear-gradient(180deg, #13781f 0%, #0f6420 58%, #0a4a17 100%);
+  background-size: 240px auto, 100% 100%;
+  background-repeat: repeat, no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.season .xmas-hero-word__line + .xmas-hero-word__line {
+  margin-top: -0.05em;
+}
+
+.season .xmas-hero-lights {
+  position: absolute;
+  inset-inline: 7%;
+  top: 27%;
+  width: 86%;
+  height: 26%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.season .xmas-hero-bulb {
+  animation: xmas-bulb 3.4s ease-in-out infinite;
+}
+
+@keyframes xmas-bulb {
+  0%,
+  100% {
+    opacity: 0.88;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.season .xmas-hero-deer {
+  width: 40%;
+  max-width: 168px;
+  height: auto;
+  margin-top: -10px;
+  /* the poster crops the deer at its own right edge, so the deer is set flush
+     with the edge of the screen and the crop reads as the deer leaving frame */
+  margin-inline-end: -24px;
+  align-self: flex-end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season .xmas-hero-bulb {
+    animation: none;
+  }
+}
+
+
+/* Three films in one tidy row under the buttons, so the poster word keeps the
+   empty space around it. */
+.season .xmas-hero-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 18px;
+  width: 100%;
+}
+
+.season .xmas-hero-row__card {
+  flex: 1 1 0;
+  max-width: 108px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid rgb(26 26 26 / 12%);
+  background: var(--cream, #f7f2ea);
+  box-shadow: 0 6px 14px rgb(60 40 20 / 12%);
+}
+
+.season .xmas-hero-row__card video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
 }

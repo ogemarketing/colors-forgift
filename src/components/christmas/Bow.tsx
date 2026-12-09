@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import type { Product } from "@/data/products";
 import { useLang } from "@/lib/i18n";
-import { BOW_FRAMES } from "@/lib/bows";
+import { BOW_CARD, BOW_FRAMES } from "@/lib/bows";
 import { useSeason } from "@/lib/season";
 
 /** The small red sparkles from her reference, kept to three so they read as a detail. */
@@ -20,15 +20,14 @@ function Sparkle({ style }: { style: React.CSSProperties }) {
 export function BowMark() {
   return (
     <>
-      {/* two velvet ribbons straight across the photo, edge to edge, with the bow tied on the top one */}
-      <span className="xmas-ribbon xmas-ribbon--a" aria-hidden />
-      <span className="xmas-ribbon xmas-ribbon--b" aria-hidden />
+      {/* the bow's own two tails, carried on to both edges of the photo */}
+      <span className="xmas-bow-tails" aria-hidden />
       <span className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center" aria-hidden>
         <span className="xmas-bow-card relative block">
-          <img src={BOW_FRAMES[0]} alt="" className="block w-full" />
-          <Sparkle style={{ left: "-4%", top: "4%", width: 12, height: 12 }} />
-          <Sparkle style={{ right: "-1%", top: "-2%", width: 10, height: 10, animationDelay: "0.9s" }} />
-          <Sparkle style={{ right: "16%", bottom: "0%", width: 9, height: 9, animationDelay: "1.7s" }} />
+          <img src={BOW_CARD} alt="" className="block w-full" />
+          <Sparkle style={{ left: "-4%", top: "8%", width: 12, height: 12 }} />
+          <Sparkle style={{ right: "-1%", top: "2%", width: 10, height: 10, animationDelay: "0.9s" }} />
+          <Sparkle style={{ right: "16%", bottom: "6%", width: 9, height: 9, animationDelay: "1.7s" }} />
         </span>
       </span>
     </>

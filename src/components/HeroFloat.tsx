@@ -9,6 +9,7 @@ import { asset } from "@/lib/asset";
 import { useSeason } from "@/lib/season";
 import { SeasonWordmark } from "@/components/SeasonWordmark";
 import { LogoSeason } from "@/components/christmas/LogoSeason";
+import { HeroWord } from "@/components/christmas/HeroWord";
 
 /**
  * Floating video windows around the Colors logo. Every window is the same size,
@@ -384,10 +385,10 @@ export function HeroFloat() {
           aria-hidden="true"
         />
 
-        {/* windows */}
+        {/* windows: hidden in the Christmas window so the hero reads like the poster */}
         <div
           ref={stageRef}
-          className="absolute inset-0"
+          className={`absolute inset-0 ${season.active ? "hidden" : ""}`}
           style={{
             ["--hf-w" as string]: isMobile ? "min(46vw, 210px)" : "clamp(220px, 21vw, 380px)",
           }}
@@ -454,12 +455,16 @@ export function HeroFloat() {
           ref={centreRef}
           className="relative z-10 mx-auto flex max-w-md flex-col items-center px-6 text-center"
         >
-          <LogoSeason>
-            <SeasonWordmark
-              alt="Colors"
-              className="h-auto w-[min(62vw,300px)] sm:w-[300px] lg:w-[340px]"
-            />
-          </LogoSeason>
+          {season.active ? (
+            <HeroWord />
+          ) : (
+            <LogoSeason>
+              <SeasonWordmark
+                alt="Colors"
+                className="h-auto w-[min(62vw,300px)] sm:w-[300px] lg:w-[340px]"
+              />
+            </LogoSeason>
+          )}
           <p className="hf-eyebrow mt-4 text-xs font-bold uppercase tracking-[0.3em] text-orange">
             {ar ? "أكتر من مجرد هدية" : "More Than Gifts"}
           </p>
@@ -468,6 +473,15 @@ export function HeroFloat() {
               ? "لاقي الهدية المظبوطة لكل شخص ومناسبة."
               : "Find the perfect gift for every vibe, person and occasion."}
           </h1>
+          {season.active && (
+            <div className="xmas-hero-row" aria-hidden>
+              {list.slice(0, 3).map((w) => (
+                <div key={w.i} className="xmas-hero-row__card">
+                  <HeroVideo src={heroSrc[w.i] ?? w.src} poster={w.src.replace(/\.mp4$/, ".jpg")} />
+                </div>
+              ))}
+            </div>
+          )}
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Link
               to="/gift-finder"
