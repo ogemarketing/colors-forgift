@@ -234,10 +234,46 @@ function Dashboard() {
   );
 }
 
+/**
+ * Arabic-Indic and Persian digits never reach a number input (the browser drops
+ * them), so prices are typed into a text field and read back through this.
+ */
+const latinDigits = (value: string): string =>
+  value
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[^\d.]/g, "")
+    .replace(/^(\d*\.\d*)\./g, "$1");
+
+/** Phone photos arrive at 2-3 MB; shrink and convert them before upload. */
+async function shrinkImage(file: File): Promise<File> {
+  if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.86));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.webp`, { type: "image/webp" });
+  } catch {
+    return file;
+  }
+}
+
+const UPLOAD_TIMEOUT_MS = 90_000;
+
 async function uploadTo(path: string, file: File): Promise<string> {
-  const { error } = await supabase.storage
-    .from(BUCKET)
-    .upload(path, file, { upsert: true, contentType: file.type });
+  const request = supabase.storage.from(BUCKET).upload(path, file, { upsert: true, contentType: file.type });
+  const timeout = new Promise<never>((_, reject) =>
+    setTimeout(() => reject(new Error("Upload timed out. Check the connection and try again.")), UPLOAD_TIMEOUT_MS),
+  );
+  const { error } = await Promise.race([request, timeout]);
   if (!error) return path;
   throw new Error(error.message);
 }
@@ -291,6 +327,9 @@ function Products() {
     isNew: true,
   });
   const [draft, setDraft] = useState(blank);
+  const [formMsg, setFormMsg] = useState<{ kind: "error" | "ok"; text: string } | null>(null);
+  const nameRef = useRef<HTMLInputElement | null>(null);
+  const priceRef = useRef<HTMLInputElement | null>(null);
 
   const raw = (p: Product): Product => ({ ...p, images: p.images.map(toStoragePath) });
   const [names, setNames] = useState<Record<string, { en: string; ar: string }>>({});
@@ -312,8 +351,9 @@ function Products() {
     try {
       const newPaths: string[] = [];
       for (const [index, file] of files.entries()) {
-        const name = suggestedImageName(p, file, p.images.length + index + 1);
-        newPaths.push(await upload(`products/${p.id}/${name}`, file));
+        const prepared = await shrinkImage(file);
+        const name = suggestedImageName(p, prepared, p.images.length + index + 1);
+        newPaths.push(await upload(`products/${p.id}/${name}`, prepared));
       }
       const current = raw(p);
       const updated: Product = { ...current, images: [...current.images, ...newPaths] };
@@ -357,7 +397,7 @@ function Products() {
   };
 
   const savePrice = async (p: Product) => {
-    const price = Number(prices[p.id]);
+    const price = Number(latinDigits(prices[p.id] ?? ""));
     if (!Number.isFinite(price) || price <= 0) return setStatus("Enter a price above 0.");
     const { error } = await supabase
       .from("catalog_products")
@@ -389,19 +429,36 @@ function Products() {
     // one product per click: a second click while the first is saving would
     // upload the photos again and insert a duplicate row
     if (saving) return;
-    const price = Number(draft.price);
-    if (!draft.name || !price) return setStatus("Name and price are required.");
+    const price = Number(latinDigits(draft.price));
+    if (!draft.name.trim() || !price) {
+      const missingName = !draft.name.trim();
+      setFormMsg({
+        kind: "error",
+        text: missingName
+          ? ar
+            ? "اكتبي اسم المنتج الأول."
+            : "Add the product name first."
+          : ar
+            ? "اكتبي السعر بالأرقام، عربي أو إنجليزي."
+            : "Add the price in digits.",
+      });
+      (missingName ? nameRef : priceRef).current?.focus();
+      return;
+    }
+    setFormMsg(null);
     setSaving(true);
     try {
       const id = `c${Date.now()}`;
       const images: string[] = [];
-      for (const f of draft.files)
+      for (const f of draft.files) {
+        const prepared = await shrinkImage(f);
         images.push(
           await upload(
-            `products/${id}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`,
-            f,
+            `products/${id}/${Date.now()}-${prepared.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`,
+            prepared,
           ),
         );
+      }
       const product: Product = {
         id,
         name: draft.name,
@@ -425,8 +482,10 @@ function Products() {
       await refreshCloud();
       setDraft(blank());
       setStatus(`Saved: ${product.name} added.`);
+      setFormMsg({ kind: "ok", text: ar ? `اتضاف: ${product.name}` : `Added: ${product.name}` });
     } catch (e) {
       setStatus(`Not saved: ${(e as Error).message}`);
+      setFormMsg({ kind: "error", text: `${ar ? "ما اتحفظش" : "Not saved"}: ${(e as Error).message}` });
     } finally {
       setSaving(false);
     }
@@ -453,16 +512,16 @@ function Products() {
             </div>
             <input
               className="w-28 rounded-2xl border-2 border-ink/15 bg-card px-3 py-2 text-sm"
-              type="number"
-              min={1}
+              type="text"
+              inputMode="numeric"
               value={prices[p.id] ?? String(p.price)}
-              onChange={(e) => setPrices({ ...prices, [p.id]: e.target.value })}
+              onChange={(e) => setPrices({ ...prices, [p.id]: latinDigits(e.target.value) })}
               aria-label={`Price of ${p.name}`}
             />
             <span className="text-xs text-ink-soft">EGP</span>
             <button
               className={btn}
-              disabled={prices[p.id] === undefined || Number(prices[p.id]) === p.price}
+              disabled={prices[p.id] === undefined || Number(latinDigits(prices[p.id] ?? "")) === p.price}
               onClick={() => savePrice(p)}
             >
               Save
@@ -575,9 +634,13 @@ function Products() {
         <label className={lbl}>
           Name (EN)
           <input
+            ref={nameRef}
             className={field}
             value={draft.name}
-            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+            onChange={(e) => {
+              setFormMsg(null);
+              setDraft({ ...draft, name: e.target.value });
+            }}
           />
         </label>
         <label className={lbl}>
@@ -611,11 +674,16 @@ function Products() {
         <label className={lbl}>
           Price (EGP)
           <input
-            className={field}
-            type="number"
-            min={1}
+            ref={priceRef}
+            className={`${field} ${formMsg?.kind === "error" && !latinDigits(draft.price) ? "border-orange" : ""}`}
+            type="text"
+            inputMode="numeric"
+            placeholder="123"
             value={draft.price}
-            onChange={(e) => setDraft({ ...draft, price: e.target.value })}
+            onChange={(e) => {
+              setFormMsg(null);
+              setDraft({ ...draft, price: latinDigits(e.target.value) });
+            }}
           />
         </label>
         <label className={lbl}>
@@ -674,6 +742,16 @@ function Products() {
             </label>
           ))}
         </div>
+        {formMsg && (
+          <p
+            role="alert"
+            className={`rounded-2xl border-2 px-4 py-2 text-sm font-semibold md:col-span-2 ${
+              formMsg.kind === "error" ? "border-orange/40 bg-orange/10 text-orange" : "border-ink/15 bg-cream text-ink"
+            }`}
+          >
+            {formMsg.text}
+          </p>
+        )}
         <button className={`${btn} md:col-span-2 disabled:opacity-60`} onClick={add} disabled={saving}>
           {saving ? "Adding…" : "Add product"}
         </button>
