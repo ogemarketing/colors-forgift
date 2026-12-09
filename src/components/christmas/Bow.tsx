@@ -19,14 +19,19 @@ function Sparkle({ style }: { style: React.CSSProperties }) {
 /** The bow that sits on a product card, over the top edge of the photo. */
 export function BowMark() {
   return (
-    <span className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center" aria-hidden>
-      <span className="xmas-bow-card relative block">
-        <img src={BOW_FRAMES[0]} alt="" className="block w-full" />
-        <Sparkle style={{ left: "-5%", top: "6%", width: 10, height: 10 }} />
-        <Sparkle style={{ right: "-2%", top: "0%", width: 8, height: 8, animationDelay: "0.9s" }} />
-        <Sparkle style={{ right: "14%", bottom: "2%", width: 7, height: 7, animationDelay: "1.7s" }} />
+    <>
+      {/* two velvet ribbons straight across the photo, edge to edge, with the bow tied on the top one */}
+      <span className="xmas-ribbon xmas-ribbon--a" aria-hidden />
+      <span className="xmas-ribbon xmas-ribbon--b" aria-hidden />
+      <span className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center" aria-hidden>
+        <span className="xmas-bow-card relative block">
+          <img src={BOW_FRAMES[0]} alt="" className="block w-full" />
+          <Sparkle style={{ left: "-4%", top: "4%", width: 12, height: 12 }} />
+          <Sparkle style={{ right: "-1%", top: "-2%", width: 10, height: 10, animationDelay: "0.9s" }} />
+          <Sparkle style={{ right: "16%", bottom: "0%", width: 9, height: 9, animationDelay: "1.7s" }} />
+        </span>
       </span>
-    </span>
+    </>
   );
 }
 
