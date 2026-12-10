@@ -9,6 +9,12 @@ import { asset } from "@/lib/asset";
 import { useSeason } from "@/lib/season";
 import { SeasonWordmark } from "@/components/SeasonWordmark";
 import { LogoSeason } from "@/components/christmas/LogoSeason";
+import heroCar from "@/assets/hero-car-charm.mp4.asset.json";
+import heroFounder from "@/assets/hero-founder-studio.mp4.asset.json";
+import heroMug from "@/assets/hero-mug.mp4.asset.json";
+import heroTabletop from "@/assets/hero-tabletop-collection.mp4.asset.json";
+import heroTote from "@/assets/hero-tote.mp4.asset.json";
+import heroPillow from "@/assets/hero-totti-pillow.mp4.asset.json";
 import { HeroWord } from "@/components/christmas/HeroWord";
 
 /**
@@ -19,6 +25,7 @@ import { HeroWord } from "@/components/christmas/HeroWord";
 
 type Win = {
   src: string;
+  poster?: string;
   /** desktop centre, % of stage */
   x: number;
   y: number;
@@ -35,11 +42,12 @@ type Win = {
 
 const WINDOWS: Win[] = [
   {
-    src: asset("/videos/bunny-mirror.mp4"),
-    x: 14,
-    y: 25,
-    mx: 27,
-    my: 10,
+    src: asset(heroCar.url),
+    poster: asset("/videos/car-charm.jpg"),
+    x: 12,
+    y: 24,
+    mx: 14,
+    my: 15,
     rot: -5,
     float: "a",
     dur: 7.5,
@@ -47,11 +55,11 @@ const WINDOWS: Win[] = [
     mobile: true,
   },
   {
-    src: asset("/videos/car-charm.mp4"),
+    src: asset(heroMug.url),
     x: 50,
-    y: 12,
-    mx: 73,
-    my: 22,
+    y: 11,
+    mx: 86,
+    my: 15,
     rot: 3,
     float: "c",
     dur: 9,
@@ -59,23 +67,25 @@ const WINDOWS: Win[] = [
     mobile: true,
   },
   {
-    src: asset("/videos/name-keychain.mp4"),
-    x: 86,
-    y: 27,
-    mx: 50,
+    src: asset(heroTote.url),
+    poster: asset("/videos/tote-bag.jpg"),
+    x: 88,
+    y: 24,
+    mx: 14,
     my: 50,
     rot: 5,
     float: "b",
     dur: 11,
     delay: 0.3,
-    mobile: false,
+    mobile: true,
   },
   {
-    src: asset("/videos/tote-bag.mp4"),
+    src: asset(heroTabletop.url),
+    poster: asset("/videos/tabletop-collection.jpg"),
     x: 12,
-    y: 63,
-    mx: 27,
-    my: 76,
+    y: 76,
+    mx: 86,
+    my: 50,
     rot: 4,
     float: "c",
     dur: 8.5,
@@ -83,16 +93,17 @@ const WINDOWS: Win[] = [
     mobile: true,
   },
   {
-    src: asset("/videos/tabletop-collection.mp4"),
-    x: 32,
-    y: 80,
-    mx: 50,
-    my: 50,
+    src: asset(heroPillow.url),
+    poster: asset("/videos/totti-pillow.jpg"),
+    x: 50,
+    y: 88,
+    mx: 14,
+    my: 85,
     rot: -4,
     float: "a",
     dur: 9.5,
     delay: 0.6,
-    mobile: false,
+    mobile: true,
   },
   {
     src: asset("/videos/founder-cloud.mp4"),
@@ -106,18 +117,6 @@ const WINDOWS: Win[] = [
     delay: 0.75,
     mobile: true,
     special: true,
-  },
-  {
-    src: asset("/videos/totti-pillow.mp4"),
-    x: 88,
-    y: 61,
-    mx: 50,
-    my: 50,
-    rot: 6,
-    float: "c",
-    dur: 8,
-    delay: 0.9,
-    mobile: false,
   },
 ];
 
@@ -390,7 +389,7 @@ export function HeroFloat() {
           ref={stageRef}
           className={`absolute inset-0 ${season.active ? "hidden" : ""}`}
           style={{
-            ["--hf-w" as string]: isMobile ? "min(46vw, 210px)" : "clamp(220px, 21vw, 380px)",
+            ["--hf-w" as string]: isMobile ? "clamp(100px, 24vw, 170px)" : "clamp(220px, 21vw, 380px)",
           }}
         >
           {list.map((w) => (
@@ -441,7 +440,7 @@ export function HeroFloat() {
                   >
                     <HeroVideo
                       src={heroSrc[w.i] ?? w.src}
-                      poster={w.src.replace(/\.mp4$/, ".jpg")}
+                      poster={w.poster}
                     />
                   </div>
                 </div>

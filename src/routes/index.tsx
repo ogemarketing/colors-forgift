@@ -36,6 +36,8 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "Personalized handmade gifts from Egypt. Find their gift in four questions.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
@@ -60,9 +62,9 @@ function Section({
 
 const PIN_SEARCHES = [
   { q: "polymer clay designs", en: "Polymer clay designs", ar: "تصميمات بوليمر كلاي" },
-  { q: "polymer clay medal", en: "Polymer clay medal", ar: "ميدالية بوليمر كلاي" },
-  { q: "polymer clay earrings", en: "Polymer clay earrings", ar: "أقراط بوليمر كلاي" },
-  { q: "pillow design ideas", en: "Designs for a pillow", ar: "أشكال على مخدة" },
+  { q: "polymer clay keychains", en: "Keychain designs", ar: "أفكار ميداليات" },
+  { q: "tote bag designs", en: "Tote bag designs", ar: "تصميمات شنط قماش" },
+  { q: "pillow designs", en: "Pillow designs", ar: "تصميمات مخدات" },
 ] as const;
 
 function Index() {
@@ -184,7 +186,7 @@ function Index() {
           <Butterfly className="pointer-events-none absolute -start-6 -top-6 h-32 w-32 text-ink/10 animate-float-soft" />
           <div className="relative flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-xl">
-              <p className="inline-flex items-center gap-2 rounded-full bg-[#E60023] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-white">
+              <p className="inline-flex items-center gap-2 rounded-full bg-pinterest px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-cream">
                 Pinterest
               </p>
               <h2 className="mt-4 display-huge text-3xl sm:text-5xl">{t("pin.title")}</h2>
@@ -198,7 +200,7 @@ function Index() {
                 href={`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(s.q)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-cream px-5 py-2.5 font-semibold transition-all hover:-translate-y-0.5 hover:bg-[#E60023] hover:text-white hover:shadow-pop"
+                className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-cream px-5 py-2.5 font-semibold transition-all hover:-translate-y-0.5 hover:bg-pinterest hover:text-cream hover:shadow-pop"
               >
                 {ar ? s.ar : s.en} <ArrowUpRight className="h-4 w-4" />
               </a>

@@ -19,7 +19,17 @@ export const Route = createFileRoute("/product/$id")({
   head: ({ loaderData }) => {
     const p = loaderData?.seed;
     if (!p) {
-      return { meta: [{ title: "Piece unavailable — Colors" }, { name: "robots", content: "noindex" }] };
+      return {
+        meta: [
+          { title: "Piece unavailable — Colors" },
+          { name: "description", content: "Browse handmade gifts from Colors Studio in Egypt." },
+          { property: "og:title", content: "Piece unavailable — Colors" },
+          { property: "og:description", content: "Browse handmade gifts from Colors Studio in Egypt." },
+          { property: "og:type", content: "website" },
+          { name: "twitter:card", content: "summary_large_image" },
+          { name: "robots", content: "noindex" },
+        ],
+      };
     }
     return {
       meta: [
@@ -27,6 +37,8 @@ export const Route = createFileRoute("/product/$id")({
         { name: "description", content: p.desc.slice(0, 155) },
         { property: "og:title", content: `${p.name} — Colors Handmade` },
         { property: "og:description", content: p.desc.slice(0, 155) },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
       ],
     };
   },
@@ -175,8 +187,8 @@ function ProductPage() {
             <a
               href={waLink(
                 ar
-                  ? `أهلاً! مهتم بـ ${p.nameAr} (${p.price} جنيه)`
-                  : `Hi Colors! I'm interested in ${p.name} (${p.price} EGP)`,
+                  ? `أهلاً! مهتم بـ ${p.nameAr}\nالكمية: ${qty}\nالإجمالي: ${p.price * qty} جنيه${note.trim() ? `\nالتفاصيل: ${note.trim()}` : ""}`
+                  : `Hi Colors! I'm interested in ${p.name}\nQuantity: ${qty}\nTotal: ${p.price * qty} EGP${note.trim() ? `\nPersonalization: ${note.trim()}` : ""}`,
               )}
               target="_blank"
               rel="noreferrer"

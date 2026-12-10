@@ -12,6 +12,8 @@ export const Route = createFileRoute("/bag")({
       { name: "description", content: "Review your handmade Colors pieces and send your order on WhatsApp." },
       { property: "og:title", content: "Your Bag — Colors" },
       { property: "og:description", content: "Review your picks and order on WhatsApp." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: BagPage,
@@ -32,10 +34,10 @@ function BagPage() {
 
   const message = ar
     ? `أهلاً Colors! 🦋 عايز أطلب:\n${items
-        .map((x) => `• ${x.product.nameAr} ×${x.line.qty} — ${x.product.price * x.line.qty} جنيه`)
+        .map((x) => [`• ${x.product.nameAr} ×${x.line.qty} — ${x.product.price * x.line.qty} جنيه`, x.line.note ? `  تفاصيل: ${x.line.note}` : ""].filter(Boolean).join("\n"))
         .join("\n")}\nالإجمالي: ${total} جنيه`
     : `Hi Colors! 🦋 I'd like to order:\n${items
-        .map((x) => `• ${x.product.name} ×${x.line.qty} — ${x.product.price * x.line.qty} EGP`)
+        .map((x) => [`• ${x.product.name} ×${x.line.qty} — ${x.product.price * x.line.qty} EGP`, x.line.note ? `  Personalization: ${x.line.note}` : ""].filter(Boolean).join("\n"))
         .join("\n")}\nTotal: ${total} EGP`;
 
   return (

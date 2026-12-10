@@ -18,13 +18,12 @@ export type ProductRow = { id: string; product: Product; archived: boolean; adde
 export type CampaignRow = { id: string; data: Record<string, unknown>; active: boolean };
 
 export const HERO_SLOTS = [
-  "Bunny mirror",
   "Car charm",
-  "Name keychain",
+  "Handmade mug",
   "Tote bag",
   "Tabletop collection",
-  "Founder + cloud",
   "Totti pillow",
+  "Founder studio",
 ];
 
 type Cloud = {
