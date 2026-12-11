@@ -17,6 +17,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { InstagramFeed } from "@/components/InstagramFeed";
 import { LanguageGate } from "@/components/LanguageGate";
+import { BrandIntro } from "@/components/BrandIntro";
 import { SeasonLayer } from "@/components/christmas/SeasonLayer";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -130,6 +131,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
         <LanguageGate />
+        <BrandIntro />
         <SeasonLayer />
         <Header />
         <main>
