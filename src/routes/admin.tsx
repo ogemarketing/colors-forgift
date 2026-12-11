@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import type { Session } from "@supabase/supabase-js";
 import { ImagePlus } from "lucide-react";
+import { Instagram, Link2, Send, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useLang, tagLabels, label } from "@/lib/i18n";
@@ -19,6 +20,9 @@ import {
   type SeasonMode,
 } from "@/lib/season";
 import { ensureFounderBucket, requestFounderAccess } from "@/lib/founder.functions";
+import { listFounderInstagramPosts } from "@/lib/instagram.functions";
+import { CATEGORIES, IG_BUCKET, type InstaCategory } from "@/lib/instagram-cms";
+import { site } from "@/data/site";
 import type { Product, Recipient, Vibe, Occasion } from "@/data/products";
 
 export const Route = createFileRoute("/admin")({
@@ -195,7 +199,7 @@ function SetPassword({ onDone }: { onDone: () => void }) {
   );
 }
 
-type Tab = "products" | "categories" | "hero" | "season";
+type Tab = "products" | "categories" | "hero" | "posts" | "settings" | "season";
 
 function Dashboard() {
   const [tab, setTab] = useState<Tab>("products");
@@ -203,6 +207,8 @@ function Dashboard() {
     ["products", "Products"],
     ["categories", "Categories"],
     ["hero", "Hero videos"],
+    ["posts", "Instagram posts"],
+    ["settings", "Site settings"],
     ["season", "Season"],
   ];
   return (
@@ -228,6 +234,8 @@ function Dashboard() {
         {tab === "products" && <Products />}
         {tab === "categories" && <Categories />}
         {tab === "hero" && <Hero />}
+        {tab === "posts" && <InstagramPosts />}
+        {tab === "settings" && <SiteSettings />}
         {tab === "season" && <Season />}
       </div>
     </div>

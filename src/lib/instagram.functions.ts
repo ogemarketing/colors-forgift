@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { InstaPost } from "@/lib/instagram-cms";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type { InstaPost };
 
@@ -39,3 +40,17 @@ export const listPublishedInstagramPosts = createServerFn({ method: "GET" }).han
     return data ?? [];
   },
 );
+
+export const listFounderInstagramPosts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: isFounder } = await context.supabase.rpc("is_founder", { _user_id: context.userId });
+    if (!isFounder) throw new Error("Forbidden");
+    const { data, error } = await context.supabase
+      .from("instagram_posts")
+      .select("id, image_url, image_path, instagram_url, caption, posted_at, category, status")
+      .order("posted_at", { ascending: false })
+      .limit(100);
+    if (error) throw new Error("Could not load Instagram posts.");
+    return data ?? [];
+  });

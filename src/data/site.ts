@@ -27,6 +27,20 @@ export const site = {
   founderUrl: asset(founder.url),
 };
 
+let liveSiteSettings: Partial<Pick<typeof site, "whatsappNumber" | "whatsappDisplay" | "email" | "instagram" | "facebook" | "tiktok">> = {};
+
+export function updateSiteSettings(
+  settings: Partial<Pick<typeof site, "whatsappNumber" | "whatsappDisplay" | "email" | "instagram" | "facebook" | "tiktok">>,
+) {
+  liveSiteSettings = { ...liveSiteSettings, ...settings };
+}
+
+export function getSiteSetting<K extends "whatsappNumber" | "whatsappDisplay" | "email" | "instagram" | "facebook" | "tiktok">(
+  key: K,
+): (typeof site)[K] {
+  return liveSiteSettings[key] ?? site[key];
+}
+
 export function waLink(message: string) {
-  return `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${getSiteSetting("whatsappNumber")}?text=${encodeURIComponent(message)}`;
 }

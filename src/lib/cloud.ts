@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Product } from "@/data/products";
 import { tagLabels } from "@/lib/i18n";
+import { updateSiteSettings } from "@/data/site";
 
 /**
  * Founder-managed content from the backend (products, categories, hero videos).
@@ -32,8 +33,9 @@ type Cloud = {
   cats: CatRow[];
   heroes: HeroRow[];
   campaigns: CampaignRow[];
+  settings: Record<string, unknown>;
 };
-let cloud: Cloud = { loaded: false, products: [], cats: [], heroes: [], campaigns: [] };
+let cloud: Cloud = { loaded: false, products: [], cats: [], heroes: [], campaigns: [], settings: {} };
 
 /**
  * The media bucket is private: its objects are readable through the
@@ -80,7 +82,7 @@ function emit() {
 }
 
 export async function refreshCloud(): Promise<void> {
-  const [p, c, h, s] = await Promise.all([
+  const [p, c, h, s, w] = await Promise.all([
     supabase
       .from("catalog_products")
       .select("product_id, data, sort_order, is_archived, updated_at")
@@ -94,6 +96,7 @@ export async function refreshCloud(): Promise<void> {
       .from("seasonal_campaigns")
       .select("id, data, is_active")
       .order("sort_order"),
+    supabase.from("website_settings").select("setting_key, data"),
   ]);
   // Sign every founder-uploaded file before mapping it into image/video URLs.
   await signMedia([
@@ -142,7 +145,13 @@ export async function refreshCloud(): Promise<void> {
     active: r.is_active,
   }));
 
-  cloud = { loaded: true, products, cats, heroes, campaigns };
+  const settings = Object.fromEntries((w.data ?? []).map((row) => [row.setting_key, row.data]));
+  const contact = settings.contact;
+  if (contact && typeof contact === "object" && !Array.isArray(contact)) {
+    updateSiteSettings(contact as Parameters<typeof updateSiteSettings>[0]);
+  }
+
+  cloud = { loaded: true, products, cats, heroes, campaigns, settings };
   emit();
 }
 
