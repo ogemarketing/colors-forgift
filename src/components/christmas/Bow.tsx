@@ -20,8 +20,6 @@ function Sparkle({ style }: { style: React.CSSProperties }) {
 export function BowMark() {
   return (
     <>
-      {/* the bow's own two tails, carried on to both edges of the photo */}
-      <span className="xmas-bow-tails" aria-hidden />
       <span className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center" aria-hidden>
         <span className="xmas-bow-card relative block">
           <img src={BOW_CARD} alt="" className="block w-full" />

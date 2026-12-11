@@ -640,33 +640,12 @@
 
 /* ---- velvet bow: the gift-wrapped marker and its untie animation ---- */
 .season .xmas-bow-card {
-  width: 64%;
-  max-width: 260px;
+  /* the artwork carries its own two tails out to its left and right edges, so
+     drawn at the full width of the photo they land on both edges of the card */
+  width: 100%;
   filter: drop-shadow(0 6px 10px rgb(60 8 14 / 32%));
 }
 
-/* The bow's two tails carried on to both edges of the photo: one flat velvet
-   band at exactly the height where the artwork's tails leave the cut, so the
-   bow and the band read as a single ribbon tied round the card. */
-.season .xmas-bow-tails {
-  position: absolute;
-  inset-inline: 0;
-  z-index: 6;
-  top: 19%;
-  height: 11.3%;
-  background: linear-gradient(
-    180deg,
-    #862635 0%,
-    #4d0209 14%,
-    #390107 48%,
-    #4a020a 80%,
-    #6b0512 94%,
-    #8a2b39 100%
-  );
-  box-shadow: 0 4px 10px rgb(60 8 14 / 26%);
-}
-
-/* the ribbon band, full bleed across the photo, with a velvet sheen */
 .season .xmas-bow-band {
   position: absolute;
   inset-inline: 0;
@@ -725,74 +704,31 @@
 }
 
 
-/* Christmas hero word: the poster's composition, built from the site's own
-   fonts and colours. Frost sits on the letters through background-clip, the
-   lights are one SVG cable, and the deer and sleigh are a flat pictogram. */
+/* Christmas hero word: the real Colors logo in the season green with snow on
+   the top edge of the letters, then the lights cable and the pair from her
+   poster. The logo keeps the letterforms of the brand mark instead of a typed
+   word, so the hero says the name in the brand's own shape. */
 .season .xmas-hero-word {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-family: "Plus Jakarta Sans", var(--font-sans);
-  font-weight: 800;
-  font-size: clamp(76px, 46vw, 190px);
-  line-height: 0.78;
-  letter-spacing: -0.055em;
-  text-transform: lowercase;
   width: 100%;
   filter: drop-shadow(0 10px 16px rgb(15 100 32 / 18%));
 }
 
-.season .xmas-hero-word__line {
-  position: relative;
+.season .xmas-hero-word__logo {
   display: block;
-  background-image: linear-gradient(180deg, #13781f 0%, #0f6420 58%, #0a4a17 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Two frost layers: a barely-there grain over the whole letter, then the snow
-   itself piled on the top edge and thinning out towards the bottom, the way
-   snow settles on a raised letter in the poster. */
-.season .xmas-hero-word__line::before,
-.season .xmas-hero-word__line::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  background-image: url("/brand/xmas-frost.webp");
-  background-repeat: repeat;
-  background-size: 240px auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  pointer-events: none;
-}
-
-.season .xmas-hero-word__line::before {
-  opacity: 0.07;
-}
-
-.season .xmas-hero-word__line::after {
-  /* two passes of the same frost, offset, so the snow reads as a pile on the
-     top edge instead of an even speckle over the whole letter */
-  background-image: url("/brand/xmas-frost.webp"), url("/brand/xmas-frost.webp");
-  background-position: 0 0, 37px 23px;
-  background-size: 112px auto, 112px auto;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 16%, rgb(0 0 0 / 50%) 32%, rgb(0 0 0 / 0%) 56%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 16%, rgb(0 0 0 / 50%) 32%, rgb(0 0 0 / 0%) 56%);
-}
-
-.season .xmas-hero-word__line + .xmas-hero-word__line {
-  margin-top: -0.05em;
+  width: 100%;
+  height: auto;
 }
 
 .season .xmas-hero-lights {
   position: absolute;
   inset-inline: 7%;
-  top: 27%;
+  /* hung from the letters' baseline: the ends sit on the logo, the sag hangs
+     in the empty space above the sleigh and deer */
+  top: 34%;
   width: 86%;
   height: 26%;
   z-index: 2;

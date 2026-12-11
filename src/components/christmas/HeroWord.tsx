@@ -1,8 +1,9 @@
 import { asset } from "@/lib/asset";
 /**
- * The Christmas hero word: "colors" in two lines, cut from the poster she sent,
- * with frost on the letters, a string of lights across it and the deer and
- * sleigh below. Season only; the plain wordmark shows outside the window.
+ * The Christmas hero word: the real Colors logo, recoloured to the season green
+ * with snow settled on the top edge of the letters, then a string of lights
+ * across it and the deer and sleigh below. Season only; the plain wordmark
+ * shows outside the window.
  */
 
 /** Points along the sagging wire, so each bulb sits exactly on the cable. */
@@ -66,8 +67,7 @@ function Sleigh() {
 export function HeroWord() {
   return (
     <div className="xmas-hero-word" aria-hidden>
-      <span className="xmas-hero-word__line" data-text="col">col</span>
-      <span className="xmas-hero-word__line" data-text="ors">ors</span>
+      <img className="xmas-hero-word__logo" src={asset("/brand/xmas-word.webp")} alt="" />
       <Lights />
       <div className="xmas-hero-pair">
         <Sleigh />

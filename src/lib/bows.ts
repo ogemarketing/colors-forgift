@@ -14,8 +14,8 @@ import { useSeason } from "@/lib/season";
 export const BOW_FRAMES = [1, 2, 3, 4, 5].map((n) => asset(`/brand/bow-${n}.webp`));
 
 /**
- * The same bow with its two tails cut to full thickness at the sides, so a flat
- * ribbon can carry them on out to both edges of the photo and read as one piece.
+ * The card bow: the artwork's two tails carried on inside the asset itself, so
+ * at the full width of the photo they reach both edges of the card.
  */
 export const BOW_CARD = asset("/brand/bow-card.webp");
 
