@@ -54,3 +54,30 @@ export const listFounderInstagramPosts = createServerFn({ method: "GET" })
     if (error) throw new Error("Could not load Instagram posts.");
     return data ?? [];
   });
+
+export const getStorefrontContactSettings = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
+    .from("website_settings")
+    .select("data")
+    .eq("setting_key", "contact")
+    .maybeSingle();
+  if (error || !data?.data || typeof data.data !== "object" || Array.isArray(data.data)) return {};
+  const source = data.data as Record<string, unknown>;
+  const allowed = ["whatsappNumber", "whatsappDisplay", "email", "instagram", "facebook", "tiktok"] as const;
+  const safe: Partial<Record<(typeof allowed)[number], string>> = {};
+  for (const key of allowed) {
+    const value = source[key];
+    if (typeof value !== "string" || value.length > 300) continue;
+    if (key === "whatsappNumber" && !/^\d{8,15}$/.test(value)) continue;
+    if (key === "instagram" || key === "facebook" || key === "tiktok") {
+      try {
+        if (!["https:"].includes(new URL(value).protocol)) continue;
+      } catch {
+        continue;
+      }
+    }
+    safe[key] = value;
+  }
+  return safe;
+});

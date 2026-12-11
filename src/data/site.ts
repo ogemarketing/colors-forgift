@@ -3,6 +3,7 @@ import logo from "@/assets/wordmark.png.asset.json";
 import butterfly from "@/assets/butterfly.jpg.asset.json";
 import founder from "@/assets/founder.jpeg.asset.json";
 import { asset } from "@/lib/asset";
+import { useEffect, useState } from "react";
 
 export const site = {
   whatsappNumber: "201515953893",
@@ -33,12 +34,24 @@ export function updateSiteSettings(
   settings: Partial<Pick<typeof site, "whatsappNumber" | "whatsappDisplay" | "email" | "instagram" | "facebook" | "tiktok">>,
 ) {
   liveSiteSettings = { ...liveSiteSettings, ...settings };
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("colors:site-settings"));
 }
 
 export function getSiteSetting<K extends "whatsappNumber" | "whatsappDisplay" | "email" | "instagram" | "facebook" | "tiktok">(
   key: K,
 ): (typeof site)[K] {
   return liveSiteSettings[key] ?? site[key];
+}
+
+export function useSiteSettings() {
+  const [values, setValues] = useState({ ...site, ...liveSiteSettings });
+  useEffect(() => {
+    const sync = () => setValues({ ...site, ...liveSiteSettings });
+    window.addEventListener("colors:site-settings", sync);
+    sync();
+    return () => window.removeEventListener("colors:site-settings", sync);
+  }, []);
+  return values;
 }
 
 export function waLink(message: string) {

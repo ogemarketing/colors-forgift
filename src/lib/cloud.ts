@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Product } from "@/data/products";
 import { tagLabels } from "@/lib/i18n";
 import { updateSiteSettings } from "@/data/site";
+import { getStorefrontContactSettings } from "@/lib/instagram.functions";
 
 /**
  * Founder-managed content from the backend (products, categories, hero videos).
@@ -82,7 +83,7 @@ function emit() {
 }
 
 export async function refreshCloud(): Promise<void> {
-  const [p, c, h, s, w] = await Promise.all([
+  const [p, c, h, s, contact] = await Promise.all([
     supabase
       .from("catalog_products")
       .select("product_id, data, sort_order, is_archived, updated_at")
@@ -96,12 +97,13 @@ export async function refreshCloud(): Promise<void> {
       .from("seasonal_campaigns")
       .select("id, data, is_active")
       .order("sort_order"),
-    supabase.from("website_settings").select("setting_key, data"),
+    getStorefrontContactSettings(),
   ]);
   // Sign every founder-uploaded file before mapping it into image/video URLs.
   await signMedia([
     ...(p.data ?? []).flatMap((r) => ((r.data as unknown as Product)?.images ?? []) as string[]),
     ...(h.data ?? []).map((r) => r.storage_path),
+    ...((s.data ?? []).map((r) => (r.data as { imagePath?: string } | null)?.imagePath).filter((path): path is string => !!path)),
   ]);
 
   const products: ProductRow[] = (p.data ?? []).map((r) => {
@@ -145,11 +147,8 @@ export async function refreshCloud(): Promise<void> {
     active: r.is_active,
   }));
 
-  const settings = Object.fromEntries((w.data ?? []).map((row) => [row.setting_key, row.data]));
-  const contact = settings.contact;
-  if (contact && typeof contact === "object" && !Array.isArray(contact)) {
-    updateSiteSettings(contact as Parameters<typeof updateSiteSettings>[0]);
-  }
+  const settings = { contact: contact as Record<string, unknown> };
+  updateSiteSettings(contact as Parameters<typeof updateSiteSettings>[0]);
 
   cloud = { loaded: true, products, cats, heroes, campaigns, settings };
   emit();
