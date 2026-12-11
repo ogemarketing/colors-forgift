@@ -774,8 +774,73 @@
   margin-inline-end: -24px;
 }
 
+/* The pair moves the way the poster would if it were a shot from a film: the
+   sleigh rides over the snow, the deer bounds beside it. Both keep inside their
+   crop at the screen edge, so the motion never exposes a cut. */
+.season .xmas-hero-sleigh {
+  animation: xmas-sleigh-ride 7s ease-in-out infinite;
+}
+
+.season .xmas-hero-deer {
+  animation: xmas-deer-bound 7s ease-in-out infinite;
+}
+
+@keyframes xmas-sleigh-ride {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(-3px, -5px, 0) rotate(-1.1deg);
+  }
+  50% {
+    transform: translate3d(0, -1px, 0) rotate(0.2deg);
+  }
+  75% {
+    transform: translate3d(3px, -6px, 0) rotate(1.1deg);
+  }
+}
+
+@keyframes xmas-deer-bound {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  6% {
+    transform: translate3d(-4px, -13px, 0) rotate(-2deg);
+  }
+  13%,
+  33% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  39% {
+    transform: translate3d(5px, -9px, 0) rotate(1.6deg);
+  }
+  46%,
+  66% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  72% {
+    transform: translate3d(-4px, -13px, 0) rotate(-2deg);
+  }
+  79% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  86% {
+    transform: translate3d(5px, -9px, 0) rotate(1.6deg);
+  }
+  93% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .season .xmas-hero-bulb {
+    animation: none;
+  }
+
+  .season .xmas-hero-sleigh,
+  .season .xmas-hero-deer {
     animation: none;
   }
 }
