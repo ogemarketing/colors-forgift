@@ -133,7 +133,7 @@ export function GiftFinder({ compact = false }: { compact?: boolean }) {
             </button>
           </div>
 
-          <div className="xmas-ribbon-clip mt-6 grid grid-cols-2 gap-5 lg:grid-cols-3">
+          <div className="mt-6 grid grid-cols-2 gap-5 lg:grid-cols-3">
             {(results.length ? results : catalog).slice(0, limit).map((p, i) => (
               <ProductCard key={p.id} product={p} index={i} />
             ))}

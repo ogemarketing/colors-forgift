@@ -33,11 +33,14 @@ export const HERO_FILMS: HeroFilm[] = [
   { id: "gift-earrings", label: "A little sparkle.", src: "/videos/gift-earrings.mp4", poster: "/videos/gift-earrings.jpg" },
   { id: "stocking-ornament", label: "Ready to hang.", src: "/videos/stocking-ornament.mp4", poster: "/videos/stocking-ornament.jpg" },
   { id: "croissant-keychain", label: "For the sweet tooth.", src: "/videos/croissant-keychain.mp4", poster: "/videos/croissant-keychain.jpg" },
+  { id: "cocoa-and-mug", label: "Made for the table.", src: "/videos/cocoa-and-mug.mp4", poster: "/videos/cocoa-and-mug.jpg" },
+  { id: "gingerbread-mug", label: "Unwrapped by hand.", src: "/videos/gingerbread-mug.mp4", poster: "/videos/gingerbread-mug.jpg" },
+  { id: "santa-mug", label: "Sipped all season.", src: "/videos/santa-mug.mp4", poster: "/videos/santa-mug.jpg" },
 ];
 
 /**
- * How many films the hero shows on one visit. She wants three of the nine, a
- * different three each time somebody opens the site.
+ * How many films the hero shows on one visit. She wants three out of the whole
+ * list, a different three each time somebody opens the site.
  */
 export const HERO_FILM_COUNT = 3;
 

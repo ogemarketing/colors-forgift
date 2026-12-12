@@ -640,7 +640,8 @@
 
 /* ---- velvet bow: the gift-wrapped marker and its untie animation ---- */
 /* the bow box is the artwork's own box: the card's width, and the artwork's
-   aspect, so everything inside can be placed as a share of that box */
+   aspect, so everything inside can be placed as a share of that box. The ribbon
+   is inside the artwork, under the bow, and ends at the card's own edges. */
 .season .xmas-ribbon {
   position: absolute;
   inset-inline: 0;
@@ -660,25 +661,6 @@
 .season .xmas-bow-card img {
   display: block;
   width: 100%;
-}
-
-/* the same slice of velvet as the artwork's own ribbon, at the same height, so
-   the two tails carry on past the card with no seam. It runs far past the card
-   on both sides and is clipped at the edge of the Products section. */
-.season .xmas-ribbon-band {
-  position: absolute;
-  top: 40%;
-  height: 24.4%;
-  left: -100vw;
-  right: -100vw;
-  background-position: center;
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-
-/* the band is clipped here, exactly at the section's edge, and nowhere else */
-.xmas-ribbon-clip {
-  overflow-x: clip;
 }
 
 .season .xmas-bow-band {

@@ -109,7 +109,7 @@ function ShopPage() {
               {t("shop.empty")}
             </p>
           ) : (
-            <div className="xmas-ribbon-clip grid grid-cols-2 gap-5 md:grid-cols-3">
+            <div className="grid grid-cols-2 gap-5 md:grid-cols-3">
               {list.map((p, i) => (
                 <ProductCard key={p.id} product={p} index={i} />
               ))}

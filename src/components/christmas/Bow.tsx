@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import type { Product } from "@/data/products";
 import { useLang } from "@/lib/i18n";
-import { BOW_CARD, BOW_LOOSENED, BOW_RIBBON, BOW_TIED } from "@/lib/bows";
+import { BOW_CARD, BOW_LOOSENED, BOW_TIED } from "@/lib/bows";
 import { useSeason } from "@/lib/season";
 
 /** The small red sparkles from her reference, kept to three so they read as a detail. */
@@ -17,16 +17,14 @@ function Sparkle({ style }: { style: React.CSSProperties }) {
 }
 
 /**
- * The bow on a product card. Her tied bow sits on a straight velvet ribbon; the
- * ribbon carries on past the card on both sides and is clipped at the edge of the
- * Products section, so the two tails reach the section's edge at every width and
- * stop there. The band and the artwork's own ribbon are the same slice of velvet
- * at the same height, which is what keeps the join invisible.
+ * The bow on a product card. Her tied bow sits on a straight velvet ribbon that
+ * belongs to the card alone: its two ends stop at the card photo's own edges and
+ * it goes no further. The ribbon is drawn under the bow, so the loops and the
+ * knot sit on top of it.
  */
 export function BowMark() {
   return (
     <span className="xmas-ribbon" aria-hidden>
-      <span className="xmas-ribbon-band" style={{ backgroundImage: `url(${BOW_RIBBON})` }} />
       <span className="xmas-bow-card">
         <img src={BOW_CARD} alt="" />
         <Sparkle style={{ left: "-4%", top: "8%", width: 12, height: 12 }} />

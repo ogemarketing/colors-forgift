@@ -15,13 +15,11 @@ export const BOW_LOOSENED = asset("/brand/bow-loosened.webp");
 export const BOW_STATES = [BOW_TIED, BOW_LOOSENED];
 
 /**
- * The card bow: her tied bow sitting on a straight velvet ribbon that runs the
- * full width of the photo. The ribbon carries on past the card in CSS (see
- * .xmas-ribbon-band) with the same slice of velvet, so both tails run out to the
- * edge of the Products section with no seam.
+ * The card bow: her tied bow sitting on a straight velvet ribbon, drawn inside
+ * the artwork with the ribbon underneath the bow. The ribbon belongs to the card
+ * alone: its two ends stop at the card photo's own edges and it goes no further.
  */
 export const BOW_CARD = asset("/brand/bow-card.webp");
-export const BOW_RIBBON = asset("/brand/bow-ribbon.webp");
 
 /** The ten most recently added pieces carry the bow. */
 export const BOW_RECENT_COUNT = 10;
