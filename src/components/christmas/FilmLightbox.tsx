@@ -171,6 +171,9 @@ export function FilmLightbox({
 
   /* the label the visitor reads, in the language the site is in */
   const label = filmLabel(film, lang);
+  const trimStyle = film.trim
+    ? ({ "--film-trim": `${(film.trim * 100).toFixed(2)}%` } as React.CSSProperties)
+    : undefined;
 
   return createPortal(
     <div
@@ -191,11 +194,19 @@ export function FilmLightbox({
             posterFailed ? (
               <div className="film-lb__fallback">{label}</div>
             ) : (
-              <img src={asset(film.poster)} alt={label} onError={() => setPosterFailed(true)} />
+              <img
+                data-trim={film.trim ? "1" : undefined}
+                style={trimStyle}
+                src={asset(film.poster)}
+                alt={label}
+                onError={() => setPosterFailed(true)}
+              />
             )
           ) : (
             <video
               ref={videoRef}
+              data-trim={film.trim ? "1" : undefined}
+              style={trimStyle}
               src={asset(film.src)}
               poster={asset(film.poster)}
               autoPlay

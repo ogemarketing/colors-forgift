@@ -23,6 +23,13 @@ export type HeroFilm = {
   labelAr: string;
   src: string;
   poster: string;
+  /**
+   * Some of her exports carry their own black padding: the picture inside the
+   * file is shorter than the file itself. This is how much of the file's height
+   * that padding takes on each side (0.0611 = 22 of 360 rows), so the card can
+   * cut it off instead of painting it black.
+   */
+  trim?: number;
 };
 
 /** The film's label in the site's current language. */
@@ -42,7 +49,7 @@ export const HERO_FILMS: HeroFilm[] = [
   { id: "croissant-keychain", label: "For the sweet tooth.", labelAr: "للي بيحب الحلو", src: "/videos/croissant-keychain.mp4", poster: "/videos/croissant-keychain.jpg" },
   { id: "cocoa-table", label: "Poured by hand.", labelAr: "بدفا الإيد", src: "/videos/cocoa-table.mp4", poster: "/videos/cocoa-table.jpg" },
   { id: "bow-mug", label: "Tied with a bow.", labelAr: "بفيونكة حب", src: "/videos/bow-mug.mp4", poster: "/videos/bow-mug.jpg" },
-  { id: "gingerbread-mug", label: "Unwrapped by hand.", labelAr: "لصاحب واحشني", src: "/videos/gingerbread-mug.mp4", poster: "/videos/gingerbread-mug.jpg" },
+  { id: "gingerbread-mug", label: "Unwrapped by hand.", labelAr: "لصاحب واحشني", src: "/videos/gingerbread-mug.mp4", poster: "/videos/gingerbread-mug.jpg", trim: 0.0611 },
   { id: "santa-mug", label: "Sipped all season.", labelAr: "هتحتاجه ف جو باريس", src: "/videos/santa-mug.mp4", poster: "/videos/santa-mug.jpg" },
 ];
 

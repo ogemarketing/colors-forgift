@@ -261,6 +261,12 @@ export function FilmStack() {
               }
             >
               <video
+                data-trim={film.trim ? "1" : undefined}
+                style={
+                  film.trim
+                    ? ({ "--film-trim": `${(film.trim * 100).toFixed(2)}%` } as React.CSSProperties)
+                    : undefined
+                }
                 src={asset(film.src)}
                 poster={asset(film.poster)}
                 autoPlay={rank === "front" || rank === "b1"}

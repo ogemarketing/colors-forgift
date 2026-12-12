@@ -1081,7 +1081,9 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: clamp(14px, 1.7vw, 22px);
-  background: #14110d;
+  /* the card's own surface is the page's warm cream, so a film that does not
+     reach the card's edges shows cream, never a black letterbox */
+  background: var(--cream);
   box-shadow: 0 22px 48px rgb(15 40 20 / 20%);
   z-index: 3;
   /* each card carries its own lift, scale and lean, hinged at its base, so the
@@ -1105,6 +1107,19 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* One of her exports has its own black padding inside the file: a 2:1 picture
+   sitting in a 16:9 frame. The card cuts that padding off by showing the film
+   at the height of its picture; what is left above and below is the card's
+   cream, so nothing reads as a letterbox at any width. */
+.fs-card video[data-trim],
+.fs-card img[data-trim] {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--film-trim, 0%);
+  height: calc(100% - 2 * var(--film-trim, 0%));
+  object-fit: cover;
 }
 
 .fs-card::after {
@@ -1243,7 +1258,7 @@ body.film-lb-open > *:not(.film-lb):not(script) {
   aspect-ratio: 16 / 9;
   border-radius: clamp(12px, 1.4vw, 20px);
   overflow: hidden;
-  background: #0d0b08;
+  background: var(--cream);
   box-shadow: 0 28px 70px rgb(0 0 0 / 38%);
   transform-origin: 50% 50%;
   will-change: transform;
@@ -1254,6 +1269,15 @@ body.film-lb-open > *:not(.film-lb):not(script) {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+}
+
+.film-lb__frame video[data-trim],
+.film-lb__frame img[data-trim] {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--film-trim, 0%);
+  height: calc(100% - 2 * var(--film-trim, 0%));
   object-fit: cover;
 }
 
