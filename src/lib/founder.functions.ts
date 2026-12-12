@@ -3,8 +3,12 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const FOUNDER_EMAIL = "youstinagirgis17@gmail.com";
 const BUCKET = "founder-content";
+/* Where the login link may be sent from: the Lovable hosts, the Cloudflare
+   hosts the site is also published on, and localhost while developing. The link
+   only ever goes to the founder address, so this list just keeps the endpoint
+   from being used to post mail from somewhere unrelated. */
 const ORIGIN_OK =
-  /^(https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(lovable\.app|lovableproject\.com)|http:\/\/localhost:\d+)$/;
+  /^(https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(lovable\.app|lovableproject\.com|pages\.dev|workers\.dev)|http:\/\/localhost:\d+)$/;
 
 let lastSent = 0;
 
