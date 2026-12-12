@@ -1034,7 +1034,7 @@
 /* the hero carries no bar of its own: the wordmark sits centred above the deck */
 .fs-word {
   flex: none;
-  max-width: clamp(160px, 23vw, 320px);
+  width: clamp(170px, 22vw, 300px);
 }
 
 /* the word never steps away at any point of the scroll, so it sits above the
@@ -1042,6 +1042,66 @@
 .fs-word-wrap {
   position: relative;
   z-index: 30;
+}
+
+/* the two lines under the mark, in the site's own fonts and colours and at the
+   small size the mark's own tagline uses */
+.fs-tag {
+  margin: clamp(5px, 1vh, 9px) 0 0;
+  max-width: 32rem;
+  text-align: center;
+  color: var(--ink);
+}
+
+.fs-tag-lead {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(13px, 1.1vw, 18px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.fs-tag-line {
+  display: block;
+  margin-top: 0.4em;
+  font-size: clamp(10.5px, 0.8vw, 13px);
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+[dir="rtl"] .fs-tag-lead {
+  font-family: "Baloo Bhaijaan 2", var(--font-sans);
+  letter-spacing: 0;
+}
+
+/* the one action in the hero: it opens the shop, in the site's own button style */
+.fs-tag-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: clamp(9px, 1.5vh, 16px);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 170ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    background-color 150ms ease;
+}
+
+.fs-tag-btn:hover {
+  transform: translateY(-2px);
+}
+
+.fs-tag-btn:active {
+  transform: translateY(0) scale(0.98);
+  transition-duration: 90ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-tag-btn:hover,
+  .fs-tag-btn:active {
+    transform: none;
+  }
 }
 
 /* the site header's own links: a small, quick move when the pointer touches one,
@@ -1103,15 +1163,23 @@
 }
 
 .fs-word-wrap {
+  /* wide enough for the tagline under the mark; the mark itself keeps its own
+     width inside it */
   flex: none;
-  width: clamp(170px, 22vw, 300px);
-  will-change: opacity;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(92vw, 34rem);
+  /* she wanted the mark a little higher, with the tagline sitting under it */
+  transform: translateY(-16px);
 }
 
 .fs-frame {
   /* the size a film grows into: as wide as the stage allows, and never taller
      than the stage can show with the wordmark above it */
-  --fs-full-w: min(94vw, 1240px, calc(74svh * 16 / 9));
+  /* the tagline and the shop button sit above the deck now, so the frame gives
+     up some height to keep the whole column inside one screen */
+  --fs-full-w: min(94vw, 1240px, calc(62svh * 16 / 9));
   position: relative;
   /* the waiting films tilt back into the page, as they did in her deck */
   perspective: 1400px;
@@ -1190,8 +1258,16 @@
 }
 
 @media (max-width: 639px) {
-  .fs-word-wrap {
+  .fs-word {
     width: min(52vw, 190px);
+  }
+}
+
+@media (min-width: 640px) {
+  /* on a wide screen the mark already sits just under the header, so there is
+     nothing to lift it into */
+  .fs-word-wrap {
+    transform: none;
   }
 }
 

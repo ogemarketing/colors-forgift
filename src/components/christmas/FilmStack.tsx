@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { Heart } from "lucide-react";
 import { asset } from "@/lib/asset";
 import { HeroWord } from "@/components/christmas/HeroWord";
 import {
@@ -8,6 +10,7 @@ import {
   type HeroFilm,
 } from "@/components/christmas/heroFilms";
 import { useLang } from "@/lib/i18n";
+import { useSeason } from "@/lib/season";
 import { FilmLightbox, type FilmOrigin } from "@/components/christmas/FilmLightbox";
 
 /**
@@ -56,6 +59,7 @@ const ease = (t: number) => t * t * (3 - 2 * t);
 
 export function FilmStack() {
   const { lang } = useLang();
+  const season = useSeason();
   const [films, setFilms] = useState<HeroFilm[] | null>(null);
   const [openFilm, setOpenFilm] = useState<number | null>(null);
   const trackRef = useRef<HTMLElement | null>(null);
@@ -127,6 +131,11 @@ export function FilmStack() {
       const lean = Math.min(52, Math.max(28, vw * 0.034));
       const room = stageH - wordH - 2 * lean - 20;
       const base = Math.min(MAX_BASE, Math.max(0.2, room / fullH));
+      /* how far a growing film may rise above the frame before it would reach
+         the wordmark and the tagline sitting above it */
+      const wordBottom = wordRef.current?.getBoundingClientRect().bottom ?? 0;
+      const frameTop = frameEl ? frameEl.getBoundingClientRect().top : 0;
+      const riseRoom = Math.max(0, frameTop - wordBottom - 8);
 
       /* how wide the screen is, in card widths: the scale at which a film
          covers the whole width of the phone */
@@ -153,6 +162,10 @@ export function FilmStack() {
               mix(1, DIP, dip) *
               mix(1, EXIT_MUL, through(t, OUT_END, 1));
         const y = reduced || t <= 0 ? 0 : -mix(0, OUT_VH, out);
+        /* it grows downwards rather than up into the words: whatever part of the
+           growth would have risen above the frame is pushed back below it */
+        const rise = Math.max(0, (scale * fullH - fullH) / 2);
+        const pushDown = Math.max(0, rise - riseRoom);
         /* a waiting film is narrower and sits up behind the one playing */
         const yPx = -(rank * lean);
         const rotX = rank * 4;
@@ -161,7 +174,7 @@ export function FilmStack() {
 
         card.style.width = `${width.toFixed(1)}px`;
         card.style.transform =
-          `translate(-50%, -50%) translateY(calc(${y.toFixed(3)}vh + ${yPx.toFixed(1)}px)) ` +
+          `translate(-50%, -50%) translateY(calc(${y.toFixed(3)}vh + ${(yPx + pushDown).toFixed(1)}px)) ` +
           `scale(${scale.toFixed(4)}) rotateX(${rotX.toFixed(2)}deg)`;
         card.style.opacity = opacity.toFixed(3);
         card.style.visibility = opacity < 0.01 ? "hidden" : "visible";
@@ -228,6 +241,25 @@ export function FilmStack() {
           <div className="fs">
       <div className="fs-word-wrap" ref={wordRef}>
         <HeroWord className="fs-word" />
+        <p className="fs-tag">
+          <span className="fs-tag-lead">
+            {lang === "ar" ? "حاجات صغيرة .. بس بتفرّح أوي!" : "Little Things, Big Smiles!"}
+          </span>
+          <span className="fs-tag-line">
+            {lang === "ar"
+              ? "كل قطعة معمولة بإيدينا وبحب، عشان تضيف لمسة حلوة وتفرّحك في تفاصيل يومك."
+              : "Handmade with love, just to add a little extra joy to your everyday moments."}
+          </span>
+        </p>
+        <Link
+          to="/shop"
+          className={`fs-tag-btn rounded-full px-5 py-2.5 text-sm font-bold ${
+            season.active ? "xmas-btn" : "bg-ink text-cream"
+          }`}
+        >
+          {lang === "ar" ? "اكتشفوا مجموعتنا" : "Explore Our Collection"}
+          <Heart className="h-4 w-4" aria-hidden="true" />
+        </Link>
       </div>
 
       <div className="fs-frame" ref={frameRef}>

@@ -89,10 +89,6 @@ function Index() {
         className={`relative overflow-hidden border-y-2 border-ink/10 bg-ink py-24 text-cream ${season.active ? "xmas-pattern" : ""}`}
         style={season.active ? seasonPatternStyle() : undefined}
       >
-        <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-1.5"
-          style={{ background: "var(--gradient-logo)" }}
-        />
         <Butterfly
           className="pointer-events-none absolute h-24 w-24 text-cream/20"
           style={{

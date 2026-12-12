@@ -16,7 +16,6 @@ export function Footer() {
       className={`relative mt-24 overflow-hidden bg-ink text-cream ${season.active ? "xmas-pattern" : ""}`}
       style={season.active ? seasonPatternStyle() : undefined}
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ background: "var(--gradient-logo)" }} />
       <Butterfly className="pointer-events-none absolute -end-6 top-10 h-40 w-40 text-cream/10" />
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-4">
