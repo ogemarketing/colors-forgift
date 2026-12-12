@@ -1137,3 +1137,100 @@
     transition: none;
   }
 }
+
+/* ---- one film, opened ---------------------------------------------------- */
+/* The page behind is blurred, not dimmed, and the film sits above that blur.
+   Everything closes it: the film, the backdrop, the control, or Escape. */
+/* everything the modal is not: blurred, so the page reads as pushed back
+   rather than merely dimmed. The film itself is portalled outside this rule. */
+body.film-lb-open > *:not(.film-lb):not(script) {
+  filter: blur(14px);
+}
+
+.film-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 4vw, 56px);
+  background: rgb(28 24 18 / 34%);
+  backdrop-filter: blur(18px) saturate(1.06);
+  -webkit-backdrop-filter: blur(18px) saturate(1.06);
+  overscroll-behavior: contain;
+  animation: film-lb-in 220ms ease-out;
+}
+
+@keyframes film-lb-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.film-lb__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(94vw, 1240px);
+  height: min(88vh, 800px);
+  animation: film-lb-grow 260ms cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+@keyframes film-lb-grow {
+  from { transform: scale(0.94); opacity: 0.6; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.film-lb__stage video,
+.film-lb__stage img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: clamp(12px, 1.4vw, 20px);
+  box-shadow: 0 28px 70px rgb(0 0 0 / 38%);
+}
+
+/* no browser media controls over the film: no picture-in-picture button */
+.film-lb video::-webkit-media-controls,
+.film-lb video::-webkit-media-controls-enclosure,
+.film-lb video::-webkit-media-controls-picture-in-picture-button {
+  display: none !important;
+}
+
+.film-lb__fallback {
+  padding: 40px 48px;
+  border-radius: clamp(12px, 1.4vw, 20px);
+  background: rgb(20 18 14 / 55%);
+  color: #f7f3e8;
+  font-size: clamp(18px, 2vw, 26px);
+}
+
+.film-lb__close {
+  position: fixed;
+  top: clamp(12px, 2vw, 24px);
+  right: clamp(12px, 2vw, 24px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 88%);
+  color: #1c1814;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 22%);
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+.film-lb__close:hover {
+  transform: scale(1.06);
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-lb,
+  .film-lb__stage {
+    animation: none;
+  }
+}

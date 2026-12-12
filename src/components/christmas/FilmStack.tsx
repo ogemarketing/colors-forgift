@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
 import { HeroWord } from "@/components/christmas/HeroWord";
 import { HERO_FILMS } from "@/components/christmas/heroFilms";
+import { FilmLightbox } from "@/components/christmas/FilmLightbox";
 
 /**
  * The hero deck from her reference: films stacked as a staircase, the front
@@ -30,6 +31,7 @@ function rankOf(i: number, active: number) {
 
 export function FilmStack() {
   const [active, setActive] = useState(0);
+  const [openFilm, setOpenFilm] = useState<number | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const activeRef = useRef(0);
   const acc = useRef(0);
@@ -57,7 +59,9 @@ export function FilmStack() {
     if (!el) return;
 
     const onWheel = (e: WheelEvent) => {
+      if (openFilm !== null) return;
       if (e.ctrlKey || Math.abs(e.deltaY) < 2) return;
+      // normal direction: a downward gesture advances the deck
       const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
       const next = activeRef.current + dir;
       // nothing left to step to: hand the gesture back to the page
@@ -76,10 +80,12 @@ export function FilmStack() {
     };
 
     const onTouchMove = (e: TouchEvent) => {
+      if (openFilm !== null) return;
       if (touchY.current === null) return;
       const y = e.touches[0]?.clientY;
       if (y === undefined) return;
       const dy = touchY.current - y;
+      // normal direction: a swipe up advances the deck
       const dir: 1 | -1 = dy > 0 ? 1 : -1;
       const next = activeRef.current + dir;
       if (next < 0 || next > last) return;
@@ -102,10 +108,11 @@ export function FilmStack() {
       el.removeEventListener("touchmove", onTouchMove);
       el.removeEventListener("touchend", onTouchEnd);
     };
-  }, [last, step]);
+  }, [last, step, openFilm]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (openFilm !== null) return;
       if (e.key !== "ArrowDown" && e.key !== "PageDown" && e.key !== "ArrowUp" && e.key !== "PageUp") return;
       const el = rootRef.current;
       if (!el) return;
@@ -116,7 +123,7 @@ export function FilmStack() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [step]);
+  }, [step, openFilm]);
 
   return (
     <div className="fs" ref={rootRef}>
@@ -127,7 +134,24 @@ export function FilmStack() {
         {HERO_FILMS.map((film, i) => {
           const rank = rankOf(i, active);
           return (
-            <article key={film.id} className={`fs-card is-${rank}`}>
+            <article
+              key={film.id}
+              className={`fs-card is-${rank}`}
+              onClick={rank === "front" ? () => setOpenFilm(i) : undefined}
+              onKeyDown={
+                rank === "front"
+                  ? (e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setOpenFilm(i);
+                      }
+                    }
+                  : undefined
+              }
+              role={rank === "front" ? "button" : undefined}
+              tabIndex={rank === "front" ? 0 : undefined}
+              aria-label={rank === "front" ? `Open the film: ${film.label}` : undefined}
+            >
               <video
                 src={asset(film.src)}
                 poster={asset(film.poster)}
@@ -142,6 +166,8 @@ export function FilmStack() {
           );
         })}
       </div>
+
+      <FilmLightbox film={openFilm === null ? null : HERO_FILMS[openFilm] ?? null} onClose={() => setOpenFilm(null)} />
     </div>
   );
 }
