@@ -2,31 +2,29 @@ import { useMemo } from "react";
 import { asset } from "@/lib/asset";
 import type { Product } from "@/data/products";
 import { useCatalog } from "@/lib/store";
-import { useSeason } from "@/lib/season";
+import { isWithinSeason, monthDayOf, useSeason } from "@/lib/season";
 
 /**
  * The velvet bow that marks a gift-wrapped piece.
  *
- * Frames 1-5 are the stages of one bow coming untied, cut from the sheet she
- * sent, so the quick view can play the bow opening before the product grows to
- * fill the panel.
+ * She cut the unwrap to two states: the tied bow, then the loosened one. The tap
+ * plays those two and stops there, and the product reads clearly from that point.
  */
-export const BOW_FRAMES = [1, 2, 3, 4, 5].map((n) => asset(`/brand/bow-${n}.webp`));
+export const BOW_TIED = asset("/brand/bow-tied.webp");
+export const BOW_LOOSENED = asset("/brand/bow-loosened.webp");
+export const BOW_STATES = [BOW_TIED, BOW_LOOSENED];
 
 /**
- * The card bow: the artwork's two tails carried on inside the asset itself, so
- * at the full width of the photo they reach both edges of the card.
+ * The card bow: her tied bow sitting on a straight velvet ribbon that runs the
+ * full width of the photo. The ribbon carries on past the card in CSS (see
+ * .xmas-ribbon-band) with the same slice of velvet, so both tails run out to the
+ * edge of the Products section with no seam.
  */
 export const BOW_CARD = asset("/brand/bow-card.webp");
+export const BOW_RIBBON = asset("/brand/bow-ribbon.webp");
 
-/** Seven pieces carry the bow: the five newest plus two we choose. */
-const BOW_COUNT = 7;
-
-/**
- * The two we choose, in the order we would pick them. A pick already inside the
- * five newest is skipped so the count stays at seven.
- */
-const EXTRA_BOW_IDS = ["pr19", "pr16", "pr9", "pr8", "pr10"];
+/** The ten most recently added pieces carry the bow. */
+export const BOW_RECENT_COUNT = 10;
 
 function addedTime(p: Product): number | null {
   const t = p.addedAt ? Date.parse(p.addedAt) : NaN;
@@ -34,46 +32,39 @@ function addedTime(p: Product): number | null {
 }
 
 /**
- * Which products carry the bow: the five most recently added, two more of our
- * choosing, and anything added during December, so a piece she adds for the
- * season picks up the bow on its own. The catalogue records `updated_at` rather
- * than a created date, so that is the timestamp we read.
+ * Which products carry the bow: the ten most recently added, plus anything added
+ * later in the season, so a piece she adds for Christmas picks up the bow on its
+ * own. Both halves read the product's own timestamp, the same one the catalogue
+ * and the dashboard list carry, so nothing here is hand-picked.
  */
-export function bowProductIds(products: Product[]): Set<string> {
-  const dated = products
-    .filter((p) => addedTime(p) !== null)
-    .sort((a, b) => (addedTime(b) as number) - (addedTime(a) as number));
-  // catalogue order is the order pieces were added, so its tail is the newest
-  const undated = products
-    .filter((p) => addedTime(p) === null)
-    .slice()
-    .reverse();
-  const newest = [...dated, ...undated];
+export function bowProductIds(products: Product[], inSeason: (d: Date) => boolean): Set<string> {
+  const ranked = products.slice().sort((a, b) => {
+    const ta = addedTime(a);
+    const tb = addedTime(b);
+    if (ta === null && tb === null) return 0;
+    if (ta === null) return 1;
+    if (tb === null) return -1;
+    return tb - ta;
+  });
 
   const ids = new Set<string>();
-  for (const p of newest.slice(0, BOW_COUNT - 2)) ids.add(p.id);
+  for (const p of ranked.slice(0, BOW_RECENT_COUNT)) ids.add(p.id);
 
   for (const p of products) {
     const t = addedTime(p);
-    if (t !== null && new Date(t).getMonth() === 11) ids.add(p.id);
-  }
-
-  let extras = 0;
-  for (const id of EXTRA_BOW_IDS) {
-    if (extras >= 2) break;
-    if (ids.has(id)) continue;
-    if (!products.some((p) => p.id === id)) continue;
-    ids.add(id);
-    extras += 1;
+    if (t !== null && inSeason(new Date(t))) ids.add(p.id);
   }
   return ids;
 }
 
 export function useBowIds(): Set<string> {
-  const { active } = useSeason();
+  const { active, config } = useSeason();
   const products = useCatalog();
   return useMemo(
-    () => (active ? bowProductIds(products) : new Set<string>()),
-    [active, products],
+    () =>
+      active
+        ? bowProductIds(products, (d) => isWithinSeason(config, monthDayOf(d)))
+        : new Set<string>(),
+    [active, config, products],
   );
 }

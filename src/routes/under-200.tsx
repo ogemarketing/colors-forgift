@@ -38,7 +38,7 @@ function UnderPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+      <div className="xmas-ribbon-clip mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
           {list.map((p, i) => (
             <ProductCard key={p.id} product={p} index={i} />

@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import type { Product } from "@/data/products";
 import { useLang } from "@/lib/i18n";
-import { BOW_CARD, BOW_FRAMES } from "@/lib/bows";
+import { BOW_CARD, BOW_LOOSENED, BOW_RIBBON, BOW_TIED } from "@/lib/bows";
 import { useSeason } from "@/lib/season";
 
 /** The small red sparkles from her reference, kept to three so they read as a detail. */
@@ -16,19 +16,24 @@ function Sparkle({ style }: { style: React.CSSProperties }) {
   );
 }
 
-/** The bow that sits on a product card, over the top edge of the photo. */
+/**
+ * The bow on a product card. Her tied bow sits on a straight velvet ribbon; the
+ * ribbon carries on past the card on both sides and is clipped at the edge of the
+ * Products section, so the two tails reach the section's edge at every width and
+ * stop there. The band and the artwork's own ribbon are the same slice of velvet
+ * at the same height, which is what keeps the join invisible.
+ */
 export function BowMark() {
   return (
-    <>
-      <span className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center" aria-hidden>
-        <span className="xmas-bow-card relative block">
-          <img src={BOW_CARD} alt="" className="block w-full" />
-          <Sparkle style={{ left: "-4%", top: "8%", width: 12, height: 12 }} />
-          <Sparkle style={{ right: "-1%", top: "2%", width: 10, height: 10, animationDelay: "0.9s" }} />
-          <Sparkle style={{ right: "16%", bottom: "6%", width: 9, height: 9, animationDelay: "1.7s" }} />
-        </span>
+    <span className="xmas-ribbon" aria-hidden>
+      <span className="xmas-ribbon-band" style={{ backgroundImage: `url(${BOW_RIBBON})` }} />
+      <span className="xmas-bow-card">
+        <img src={BOW_CARD} alt="" />
+        <Sparkle style={{ left: "-4%", top: "8%", width: 12, height: 12 }} />
+        <Sparkle style={{ right: "-1%", top: "2%", width: 10, height: 10, animationDelay: "0.9s" }} />
+        <Sparkle style={{ right: "16%", bottom: "6%", width: 9, height: 9, animationDelay: "1.7s" }} />
       </span>
-    </>
+    </span>
   );
 }
 
@@ -48,7 +53,7 @@ export function BowQuickView({
   const { lang, t } = useLang();
   const { active: seasonOn } = useSeason();
   const ar = lang === "ar";
-  const [frame, setFrame] = useState(0);
+  const [loosened, setLoosened] = useState(false);
   const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
@@ -57,21 +62,18 @@ export function BowQuickView({
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
-      setFrame(BOW_FRAMES.length - 1);
+      setLoosened(true);
       setRevealed(true);
       return;
     }
-    setFrame(0);
+    setLoosened(false);
     setRevealed(false);
-    // a short hold on the tied bow, then one stage every 170ms, then the product grows
-    const HOLD = 80;
-    const STEP = 170;
-    const timers = BOW_FRAMES.slice(1).map((_, i) =>
-      window.setTimeout(() => setFrame(i + 1), HOLD + (i + 1) * STEP),
-    );
-    const done = window.setTimeout(() => setRevealed(true), HOLD + BOW_FRAMES.length * STEP + 90);
+    /* the tied bow holds long enough to be seen, one slow slackening to the
+       loosened bow, a beat on that, then the product comes forward */
+    const slacken = window.setTimeout(() => setLoosened(true), 420);
+    const done = window.setTimeout(() => setRevealed(true), 1180);
     return () => {
-      timers.forEach((id) => window.clearTimeout(id));
+      window.clearTimeout(slacken);
       window.clearTimeout(done);
     };
   }, [open]);
@@ -121,9 +123,18 @@ export function BowQuickView({
             }`}
           >
             <img
-              src={BOW_FRAMES[frame]}
+              src={BOW_TIED}
               alt=""
-              className="max-h-[60%] max-w-[84%] object-contain drop-shadow-[0_12px_20px_rgba(60,8,14,0.35)]"
+              className={`absolute max-h-[64%] max-w-[86%] object-contain drop-shadow-[0_12px_20px_rgba(60,8,14,0.35)] transition-opacity duration-300 ${
+                loosened ? "opacity-0" : "opacity-100"
+              }`}
+            />
+            <img
+              src={BOW_LOOSENED}
+              alt=""
+              className={`absolute max-h-[64%] max-w-[86%] object-contain drop-shadow-[0_12px_20px_rgba(60,8,14,0.35)] transition-opacity duration-300 ${
+                loosened ? "opacity-100" : "opacity-0"
+              }`}
             />
           </div>
         </div>

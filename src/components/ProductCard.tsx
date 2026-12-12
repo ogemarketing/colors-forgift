@@ -32,6 +32,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
   return (
     <>
     <article className="group relative">
+      {hasBow && <BowMark />}
       <Link
         to="/product/$id"
         params={{ id: product.id }}
@@ -47,7 +48,6 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
-          {hasBow && <BowMark />}
           <div className={`absolute start-3 flex flex-col gap-1.5 ${hasBow ? "top-14" : "top-3"}`}>
             {product.isNew && (
               <span className="rounded-full bg-lime px-2.5 py-1 text-[11px] font-bold text-ink">{t("shop.new")}</span>

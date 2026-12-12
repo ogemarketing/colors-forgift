@@ -149,7 +149,7 @@ function Index() {
 
       {/* UNDER 200 */}
       <Section className={`relative overflow-hidden py-20 ${season.active ? "xmas-lineart" : ""}`}>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="xmas-ribbon-clip mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="display-huge text-3xl sm:text-5xl">{t("s.under")}</h2>
@@ -171,7 +171,7 @@ function Index() {
       </Section>
 
       {/* FEATURED */}
-      <Section className={`mx-auto max-w-7xl px-4 py-10 sm:px-6 ${season.active ? "xmas-lineart" : ""}`}>
+      <Section className={`xmas-ribbon-clip mx-auto max-w-7xl px-4 py-10 sm:px-6 ${season.active ? "xmas-lineart" : ""}`}>
         <h2 className="display-huge text-3xl sm:text-5xl">{t("s.featured")}</h2>
         <div className="mt-8 grid grid-cols-2 gap-5 lg:grid-cols-3">
           {featured.map((prod, i) => (
