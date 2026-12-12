@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
 import { HeroWord } from "@/components/christmas/HeroWord";
-import { HERO_FILMS } from "@/components/christmas/heroFilms";
+import { pickHeroFilms, type HeroFilm } from "@/components/christmas/heroFilms";
 import { FilmLightbox } from "@/components/christmas/FilmLightbox";
 
 /**
@@ -14,6 +14,12 @@ import { FilmLightbox } from "@/components/christmas/FilmLightbox";
  * steps; a swipe has to travel 40px. While there is a card left to advance to,
  * the gesture is taken and the page stays put; once the last card is at the
  * front the hero stops taking input and the page scrolls on normally.
+ *
+ * The deck shows three films picked at random from the full list once per visit
+ * (see pickHeroFilms). The pick happens in the browser after mount, never in the
+ * server render, and it is held for the page load, so the three never change
+ * under the visitor mid-scroll. The deck's own frame is in the server HTML and
+ * its entrance animation covers the moment before the pick lands.
  */
 
 const STEP_MS = 620;
@@ -30,6 +36,7 @@ function rankOf(i: number, active: number) {
 }
 
 export function FilmStack() {
+  const [films, setFilms] = useState<HeroFilm[] | null>(null);
   const [active, setActive] = useState(0);
   const [openFilm, setOpenFilm] = useState<number | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -37,8 +44,13 @@ export function FilmStack() {
   const acc = useRef(0);
   const lock = useRef(0);
   const touchY = useRef<number | null>(null);
-  const last = HERO_FILMS.length - 1;
+  const list = films ?? [];
+  const last = list.length - 1;
   activeRef.current = active;
+
+  useEffect(() => {
+    setFilms(pickHeroFilms());
+  }, []);
 
   const step = useCallback(
     (dir: 1 | -1) => {
@@ -131,7 +143,7 @@ export function FilmStack() {
           bar on the page, so the hero carries no nav of its own */}
       <HeroWord className="fs-word" />
       <div className="fs-deck" style={{ "--fs-step": `${STEP_MS}ms` } as React.CSSProperties}>
-        {HERO_FILMS.map((film, i) => {
+        {list.map((film, i) => {
           const rank = rankOf(i, active);
           return (
             <article
@@ -167,7 +179,7 @@ export function FilmStack() {
         })}
       </div>
 
-      <FilmLightbox film={openFilm === null ? null : HERO_FILMS[openFilm] ?? null} onClose={() => setOpenFilm(null)} />
+      <FilmLightbox film={openFilm === null ? null : list[openFilm] ?? null} onClose={() => setOpenFilm(null)} />
     </div>
   );
 }
