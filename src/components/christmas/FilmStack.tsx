@@ -1,81 +1,74 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
 import { HeroWord } from "@/components/christmas/HeroWord";
-import { filmLabel, pickHeroFilms, type HeroFilm } from "@/components/christmas/heroFilms";
+import {
+  filmLabel,
+  HERO_FILM_COUNT,
+  pickHeroFilms,
+  type HeroFilm,
+} from "@/components/christmas/heroFilms";
 import { useLang } from "@/lib/i18n";
 import { FilmLightbox, type FilmOrigin } from "@/components/christmas/FilmLightbox";
 
 /**
- * The hero deck from her reference: films stacked as a staircase, the front
- * card widest and lowest, each card behind it inset and lifted so only a strip
- * of it shows, one word in the top-left of every card.
+ * The hero: one film at a time, and the scroll is the only thing that moves it.
  *
- * One gesture moves exactly one card. A wheel has to travel 75px before it
- * counts, then input is ignored for 900ms so a trackpad flick cannot fire three
- * steps; a swipe has to travel 40px. While there is a card left to advance to,
- * the gesture is taken and the page stays put; once the last card is at the
- * front the hero stops taking input and the page scrolls on normally.
+ * The hero is a tall track with a pinned stage inside it (see HeroFloat), and
+ * the visitor's position in that track is the single input. Every film owns an
+ * equal slice of the scroll: inside its slice it grows from a small card to the
+ * full frame, then carries on upward while it shrinks back down, and the next
+ * film comes in and grows in its turn.
  *
- * The deck shows three films picked at random from the full list once per visit
- * (see pickHeroFilms). The pick happens in the browser after mount, never in the
- * server render, and it is held for the page load, so the three never change
- * under the visitor mid-scroll. The deck's own frame is in the server HTML and
- * its entrance animation covers the moment before the pick lands.
+ * Nothing runs on a timer, so the whole sequence is scrubbed: stop half way and
+ * the film sits half grown, scroll back and it shrinks and the previous one
+ * returns. The films are the three picked at random for this visit (see
+ * pickHeroFilms), and the pick happens in the browser only, never in the server
+ * render.
  */
 
-const STEP_MS = 620;
-const LOCK_MS = 900;
-const WHEEL_THRESHOLD = 75;
-const SWIPE_THRESHOLD = 40;
+/** the slice of a film's own progress that each part of its move takes */
+const GROW_END = 0.55;
+const LIFT_END = 0.78;
+/** how small a film starts, and how small it has shrunk to when it leaves */
+const START_SCALE = 0.62;
+const EXIT_SCALE = 0.66;
+/** how far it travels up as it leaves, in viewport heights */
+const LIFT_VH = 24;
+const OUT_VH = 36;
 
-function rankOf(i: number, active: number) {
-  const rank = i - active;
-  if (rank === 0) return "front";
-  if (rank === 1) return "b1";
-  if (rank === 2) return "b2";
-  return "off";
-}
+const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+/** where v sits inside [a, b], held at 0 before it and 1 after it */
+const through = (v: number, a: number, b: number) => clamp01((v - a) / (b - a));
 
 export function FilmStack() {
   const { lang } = useLang();
   const [films, setFilms] = useState<HeroFilm[] | null>(null);
-  const [active, setActive] = useState(0);
   const [openFilm, setOpenFilm] = useState<number | null>(null);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const activeRef = useRef(0);
-  const acc = useRef(0);
-  const lock = useRef(0);
-  const touchY = useRef<number | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const deckRef = useRef<HTMLDivElement | null>(null);
-  const openOrigin = useRef<FilmOrigin | null>(null);
+  const trackRef = useRef<HTMLElement | null>(null);
+  const wordRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
+  const labelRefs = useRef<Array<HTMLElement | null>>([]);
+  const running = useRef<boolean[]>([]);
+  const openOrigin = useRef<FilmOrigin | null>(null);
   const list = films ?? [];
-  const last = list.length - 1;
-  activeRef.current = active;
 
   useEffect(() => {
     setFilms(pickHeroFilms());
   }, []);
 
-  /* the card's own box on screen (the part the deck does not clip) and how far
-     into its film it had got, so the lightbox can grow out of exactly there */
+  /* the card's own box on screen and how far into its film it had got, so the
+     lightbox can grow out of exactly there */
   const openCard = useCallback((i: number) => {
     const card = cardRefs.current[i];
-    const deck = deckRef.current;
     if (card) {
       const r = card.getBoundingClientRect();
-      const d = deck?.getBoundingClientRect();
-      const left = d ? Math.max(r.left, d.left) : r.left;
-      const top = d ? Math.max(r.top, d.top) : r.top;
-      const right = d ? Math.min(r.right, d.right) : r.right;
-      const bottom = d ? Math.min(r.bottom, d.bottom) : r.bottom;
       const video = card.querySelector("video");
       openOrigin.current = {
-        left,
-        top,
-        width: Math.max(1, right - left),
-        height: Math.max(1, bottom - top),
+        left: r.left,
+        top: r.top,
+        width: Math.max(1, r.width),
+        height: Math.max(1, r.height),
         radius: window.getComputedStyle(card).borderTopLeftRadius || "20px",
         time: video?.currentTime ?? 0,
       };
@@ -85,152 +78,107 @@ export function FilmStack() {
     setOpenFilm(i);
   }, []);
 
-  const step = useCallback(
-    (dir: 1 | -1) => {
-      const now = performance.now();
-      if (now < lock.current) return false;
-      const next = activeRef.current + dir;
-      if (next < 0 || next > last) return false;
-      lock.current = now + LOCK_MS;
-      activeRef.current = next;
-      setActive(next);
-      return true;
-    },
-    [last],
-  );
-
   useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
+    const track = trackRef.current;
+    const count = list.length;
+    if (!track || !count) return;
 
-    const onWheel = (e: WheelEvent) => {
-      if (openFilm !== null) return;
-      if (e.ctrlKey || Math.abs(e.deltaY) < 2) return;
-      // normal direction: a downward gesture advances the deck
-      const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
-      const next = activeRef.current + dir;
-      // nothing left to step to: hand the gesture back to the page
-      if (next < 0 || next > last) {
-        acc.current = 0;
-        return;
-      }
-      e.preventDefault();
-      acc.current += e.deltaY;
-      if (Math.abs(acc.current) < WHEEL_THRESHOLD) return;
-      if (step(dir)) acc.current = 0;
-    };
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    let painted = -1;
 
-    const onTouchStart = (e: TouchEvent) => {
-      touchY.current = e.touches[0]?.clientY ?? null;
-    };
+    const paint = () => {
+      frame = 0;
+      const rect = track.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const run = Math.max(1, rect.height - vh);
+      const p = clamp01(-rect.top / run);
+      if (Math.abs(p - painted) < 0.0004) return;
+      painted = p;
+      const at = p * count;
 
-    const onTouchMove = (e: TouchEvent) => {
-      if (openFilm !== null) return;
-      if (touchY.current === null) return;
-      const y = e.touches[0]?.clientY;
-      if (y === undefined) return;
-      const dy = touchY.current - y;
-      // normal direction: a swipe up advances the deck
-      const dir: 1 | -1 = dy > 0 ? 1 : -1;
-      const next = activeRef.current + dir;
-      if (next < 0 || next > last) return;
-      e.preventDefault();
-      if (Math.abs(dy) < SWIPE_THRESHOLD) return;
-      if (step(dir)) touchY.current = y;
-    };
+      for (let i = 0; i < count; i += 1) {
+        const card = cardRefs.current[i];
+        if (!card) continue;
+        /* this film's own progress: 0 as it comes in, 1 as it has gone */
+        const t = clamp01(at - i);
+        const grow = through(t, 0, GROW_END);
+        const lift = through(t, GROW_END, LIFT_END);
+        const out = through(t, LIFT_END, 1);
 
-    const onTouchEnd = () => {
-      touchY.current = null;
-    };
+        const scale = reduced
+          ? 1
+          : mix(START_SCALE, 1, grow) * mix(1, 1.04, lift) * mix(1, EXIT_SCALE, out);
+        const y = reduced ? 0 : -(mix(0, LIFT_VH, lift) + mix(0, OUT_VH, out));
+        /* a film is solid the moment its slice begins, and gone before that
+           slice ends, so the next one arrives on a clean stage; a film whose
+           slice has not come round yet is not on the stage at all */
+        const opacity = at >= i ? 1 - through(t, 0.88, 1) : 0;
 
-    el.addEventListener("wheel", onWheel, { passive: false });
-    el.addEventListener("touchstart", onTouchStart, { passive: true });
-    el.addEventListener("touchmove", onTouchMove, { passive: false });
-    el.addEventListener("touchend", onTouchEnd, { passive: true });
-    return () => {
-      el.removeEventListener("wheel", onWheel);
-      el.removeEventListener("touchstart", onTouchStart);
-      el.removeEventListener("touchmove", onTouchMove);
-      el.removeEventListener("touchend", onTouchEnd);
-    };
-  }, [last, step, openFilm]);
+        card.style.transform = `translate(-50%, -50%) translateY(${y.toFixed(3)}vh) scale(${scale.toFixed(4)})`;
+        card.style.opacity = opacity.toFixed(3);
+        card.style.visibility = opacity < 0.01 ? "hidden" : "visible";
+        card.style.pointerEvents = at >= i && t < 0.9 ? "auto" : "none";
 
-  /* each card's film runs while that card is actually on screen and rests when
-     it is not, so a card that steps in starts from its first frame instead of
-     arriving mid-loop */
-  useEffect(() => {
-    const cards = cardRefs.current.filter(Boolean) as HTMLElement[];
-    if (!cards.length || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const video = entry.target.querySelector("video");
-          if (!video) continue;
-          if (entry.isIntersecting) {
+        /* the words keep the size they have: only the card around them scales */
+        const label = labelRefs.current[i];
+        if (label) label.style.transform = `scale(${(1 / scale).toFixed(4)})`;
+
+        /* a film runs while it is the one on screen and rests when it is not */
+        const video = card.querySelector("video");
+        if (video) {
+          const on = t > 0.02 && t < 0.99;
+          if (on && !running.current[i]) {
+            running.current[i] = true;
             const started = video.play();
             if (started && typeof started.catch === "function") started.catch(() => {});
-          } else {
+          } else if (!on && running.current[i]) {
+            running.current[i] = false;
             video.pause();
           }
         }
-      },
-      { threshold: 0.35 },
-    );
-    cards.forEach((card) => io.observe(card));
-    return () => io.disconnect();
+      }
+
+      /* the wordmark steps back as the first film takes the stage */
+      const word = wordRef.current;
+      if (word) word.style.opacity = (1 - through(at, 0, 0.35)).toFixed(3);
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [list.length]);
 
-  /* the whole stack leans a couple of degrees with the pointer: depth the page
-     does not give it. Touch and reduced-motion visitors get none of it. */
-  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const stage = stageRef.current;
-    if (!stage) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const r = stage.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    stage.style.setProperty("--fs-tilt-y", `${(x * 5).toFixed(2)}deg`);
-    stage.style.setProperty("--fs-tilt-x", `${(-y * 4).toFixed(2)}deg`);
-  };
-
-  const onPointerLeave = () => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    stage.style.setProperty("--fs-tilt-y", "0deg");
-    stage.style.setProperty("--fs-tilt-x", "0deg");
-  };
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (openFilm !== null) return;
-      if (e.key !== "ArrowDown" && e.key !== "PageDown" && e.key !== "ArrowUp" && e.key !== "PageUp") return;
-      const el = rootRef.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      if (r.bottom < 120 || r.top > window.innerHeight - 120) return;
-      const dir: 1 | -1 = e.key === "ArrowDown" || e.key === "PageDown" ? 1 : -1;
-      if (step(dir)) e.preventDefault();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [step, openFilm]);
-
   return (
-    <div className="fs" ref={rootRef}>
-      {/* the wordmark alone, centred above the deck: the site header is the only
-          bar on the page, so the hero carries no nav of its own */}
-      <HeroWord className="fs-word" />
-      <div
-        className="fs-deck"
-        ref={deckRef}
-        style={{ "--fs-step": `${STEP_MS}ms` } as React.CSSProperties}
-        onPointerMove={onPointerMove}
-        onPointerLeave={onPointerLeave}
-      >
-        <div className="fs-stage" ref={stageRef}>
+    <section
+      className="hf-track"
+      aria-label="Colors"
+      ref={trackRef}
+      style={{ "--hf-run": `calc(${Math.max(list.length, HERO_FILM_COUNT)} * 78svh)` } as React.CSSProperties}
+    >
+      <div className="hf-pin">
+        <div
+          className="hf-glow pointer-events-none absolute -start-40 -top-40 h-[34rem] w-[34rem] rounded-full opacity-30 blur-3xl"
+          style={{ background: "var(--wash)" }}
+          aria-hidden="true"
+        />
+        <div className="hf-inner">
+          <div className="fs">
+      <div className="fs-word-wrap" ref={wordRef}>
+        <HeroWord className="fs-word" />
+      </div>
+
+      <div className="fs-frame">
         {list.map((film, i) => {
-          const rank = rankOf(i, active);
           const label = filmLabel(film, lang);
           return (
             <article
@@ -238,26 +186,22 @@ export function FilmStack() {
               ref={(el) => {
                 cardRefs.current[i] = el;
               }}
-              className={`fs-card is-${rank}`}
-              onClick={rank === "front" ? () => openCard(i) : undefined}
-              onKeyDown={
-                rank === "front"
-                  ? (e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        openCard(i);
-                      }
-                    }
-                  : undefined
-              }
-              role={rank === "front" ? "button" : undefined}
-              tabIndex={rank === "front" ? 0 : undefined}
+              className="fs-card"
+              style={{
+                transform: `translate(-50%, -50%) scale(${START_SCALE})`,
+                opacity: i === 0 ? 1 : 0,
+              }}
+              onClick={() => openCard(i)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openCard(i);
+                }
+              }}
+              role="button"
+              tabIndex={0}
               aria-label={
-                rank === "front" && label
-                  ? lang === "ar"
-                    ? `افتح الفيلم: ${label}`
-                    : `Open the film: ${label}`
-                  : undefined
+                label ? (lang === "ar" ? `افتح الفيلم: ${label}` : `Open the film: ${label}`) : undefined
               }
             >
               <video
@@ -269,17 +213,24 @@ export function FilmStack() {
                 }
                 src={asset(film.src)}
                 poster={asset(film.poster)}
-                autoPlay={rank === "front" || rank === "b1"}
+                autoPlay={i === 0}
                 muted
                 loop
                 playsInline
-                preload={rank === "off" ? "none" : "metadata"}
+                preload="auto"
               />
-              <span className="fs-label">{label}</span>
+              <span
+                className="fs-label"
+                ref={(el) => {
+                  labelRefs.current[i] = el;
+                }}
+                style={{ transform: `scale(${(1 / START_SCALE).toFixed(4)})` }}
+              >
+                {label}
+              </span>
             </article>
           );
         })}
-        </div>
       </div>
 
       <FilmLightbox
@@ -287,6 +238,9 @@ export function FilmStack() {
         origin={openOrigin.current}
         onClose={() => setOpenFilm(null)}
       />
-    </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

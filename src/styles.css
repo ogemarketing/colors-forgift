@@ -1003,6 +1003,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: clamp(10px, 2.2vh, 26px);
   width: 100%;
 }
 
@@ -1038,46 +1039,58 @@
   }
 }
 
-.fs-deck {
-  /* the card takes the film's own 16:9 shape at every width, so the whole frame
-     shows and nothing around the subject is cropped away. The deck's height
-     follows from the card's width rather than from the viewport's height. */
-  --fs-cards-w: min(92vw, 760px);
-  --fs-lift: clamp(86px, 9vw, 150px);
+/* ---- the hero: one film at a time, scrubbed by the scroll --------------- */
+/* A tall track with a pinned stage inside it. How far the visitor has scrolled
+   through that track is the only input: each film grows from a small card to
+   the full frame, then carries on upward while it shrinks back down, and the
+   next film comes in and grows in its turn. Nothing runs on a timer, so
+   scrolling back runs the whole sequence backwards. */
+.hf-track {
   position: relative;
-  width: var(--fs-cards-w);
-  height: calc(var(--fs-cards-w) * 9 / 16 + var(--fs-lift));
-  margin-top: clamp(14px, 2.4vh, 28px);
+  height: calc(100svh + var(--hf-run, 234svh));
+}
+
+.hf-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
-  animation: fs-deck-in 1000ms cubic-bezier(0.2, 0.8, 0.25, 1) 1400ms both;
+  /* the site header sits over the top of the page, so the stage starts below it */
+  padding-top: 4.5rem;
+  box-sizing: border-box;
 }
 
-@keyframes fs-deck-in {
-  from {
-    opacity: 0;
-    transform: translateY(30%);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.hf-inner {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  width: 100%;
+  justify-content: center;
 }
 
-/* the deck's own depth: the stack leans a couple of degrees with the pointer */
-.fs-stage {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transform: perspective(1400px) rotateX(var(--fs-tilt-x, 0deg)) rotateY(var(--fs-tilt-y, 0deg));
-  transition: transform 420ms cubic-bezier(0.22, 0.8, 0.25, 1);
+.fs-word-wrap {
+  flex: none;
+  width: clamp(170px, 22vw, 300px);
+  will-change: opacity;
+}
+
+.fs-frame {
+  /* the size a film grows into: as wide as the stage allows, and never taller
+     than the stage can show with the wordmark above it */
+  --fs-full-w: min(94vw, 1240px, calc(74svh * 16 / 9));
+  position: relative;
+  width: var(--fs-full-w);
+  height: calc(var(--fs-full-w) * 9 / 16);
 }
 
 .fs-card {
   position: absolute;
-  top: var(--fs-lift);
-  left: 0;
-  right: 0;
-  height: auto;
+  left: 50%;
+  top: 50%;
+  width: var(--fs-full-w);
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: clamp(14px, 1.7vw, 22px);
@@ -1085,20 +1098,9 @@
      reach the card's edges shows cream, never a black letterbox */
   background: var(--cream);
   box-shadow: 0 22px 48px rgb(15 40 20 / 20%);
-  z-index: 3;
-  /* each card carries its own lift, scale and lean, hinged at its base, so the
-     stack settles into place instead of sliding: the card taking the front
-     rises and squares up, the ones behind fall back and tip away, and they
-     arrive in a short stagger rather than all at once */
-  transform-origin: 50% 100%;
-  transform: translate3d(0, 0, 0) scale(1) rotateX(0deg);
-  will-change: transform;
-  transition:
-    top var(--fs-step, 620ms) cubic-bezier(0.22, 0.75, 0.28, 1),
-    left var(--fs-step, 620ms) cubic-bezier(0.22, 0.75, 0.28, 1),
-    right var(--fs-step, 620ms) cubic-bezier(0.22, 0.75, 0.28, 1),
-    box-shadow var(--fs-step, 620ms) ease,
-    transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 .fs-card video,
@@ -1142,67 +1144,19 @@
   letter-spacing: -0.01em;
   color: #fff;
   text-shadow: 0 1px 16px rgb(0 0 0 / 40%);
+  /* the card around the words scales as the film grows; the words themselves
+     keep the size they have, anchored to their own corner */
+  transform-origin: 0 0;
+  will-change: transform;
 }
 
-.fs-card.is-b1 {
-  top: calc(var(--fs-lift) - clamp(28px, 3.4vw, 52px));
-  left: 6.2%;
-  right: 6.2%;
-  z-index: 2;
-  transform: translate3d(0, 0, 0) scale(0.992) rotateX(4deg);
-  transition-delay: 45ms;
-}
-
-.fs-card.is-b2 {
-  top: calc(var(--fs-lift) - clamp(66px, 8.6vw, 130px));
-  left: 13.3%;
-  right: 13.3%;
-  z-index: 1;
-  transform: translate3d(0, -2px, 0) scale(0.978) rotateX(7deg);
-  transition-delay: 90ms;
-}
-
-.fs-card.is-off {
-  top: calc(var(--fs-lift) + 106%);
-  left: 13.3%;
-  right: 13.3%;
-  z-index: 0;
-  transform: translate3d(0, 26px, 0) scale(0.95) rotateX(10deg);
-  transition-delay: 120ms;
-}
-
-.fs-card.is-b1 .fs-label,
-.fs-card.is-b2 .fs-label {
-  opacity: 0.55;
+[dir="rtl"] .fs-label {
+  transform-origin: 100% 0;
 }
 
 @media (max-width: 639px) {
-  .fs-word {
-    max-width: min(52vw, 190px);
-  }
-
-  .fs-deck {
-    --fs-cards-w: 94vw;
-    --fs-lift: clamp(78px, 20vw, 116px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fs-deck {
-    animation: none;
-  }
-
-  .fs-stage {
-    transform: none;
-    transition: none;
-  }
-
-  .fs-card,
-  .fs-card.is-b1,
-  .fs-card.is-b2,
-  .fs-card.is-off {
-    transform: none;
-    transition: none;
+  .fs-word-wrap {
+    width: min(52vw, 190px);
   }
 }
 
