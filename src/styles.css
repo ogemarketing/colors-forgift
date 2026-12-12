@@ -1122,6 +1122,30 @@
    the full frame, then carries on upward while it shrinks back down, and the
    next film comes in and grows in its turn. Nothing runs on a timer, so
    scrolling back runs the whole sequence backwards. */
+/* the section after the hero arrives as a card: it is pulled up over the last
+   stretch of the hero track, so it lifts over the pinned stage instead of
+   leaving a bare screen behind the last film. Its corners square off as it
+   takes the screen, and the sheet step in FilmStack drives the rest of the
+   move off the sheet's own height in the screen, so the phone and the desktop
+   run the same motion. */
+.hero-sheet {
+  position: relative;
+  z-index: 20;
+  margin-top: -34svh;
+  transform-origin: 50% 0;
+  border-top-left-radius: 28px;
+  border-top-right-radius: 28px;
+  box-shadow: 0 -28px 60px -30px rgb(28 12 8 / 45%);
+  will-change: transform;
+}
+
+@media (max-width: 639px) {
+  .hero-sheet {
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+  }
+}
+
 .hf-track {
   position: relative;
   height: calc(100svh + var(--hf-run, 234svh));

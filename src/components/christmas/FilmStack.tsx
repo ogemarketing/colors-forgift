@@ -102,8 +102,14 @@ export function FilmStack() {
     if (!track || !count) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    /* the section that follows the hero: it is pulled up over the last stretch
+       of the track by .hero-sheet, and it is lifted and resized here as it
+       comes, so the hand-over out of the last film is a card rising over the
+       stage instead of a bare screen */
+    const sheet = document.querySelector<HTMLElement>("[data-hero-next]");
     let frame = 0;
     let painted = -1;
+    let paintedSheet = -1;
 
     const paint = () => {
       frame = 0;
@@ -111,9 +117,38 @@ export function FilmStack() {
       const vh = window.innerHeight || 1;
       const run = Math.max(1, rect.height - vh);
       const p = clamp01(-rect.top / run);
-      if (Math.abs(p - painted) < 0.0004) return;
+      /* how far the next section has come into the screen: 0 while it is still
+         a screen below, 1 once its top edge has reached the top of the screen */
+      const sheetTop = sheet ? sheet.getBoundingClientRect().top : vh * 2;
+      const sr = clamp01(1 - sheetTop / vh);
+      if (Math.abs(p - painted) < 0.0004 && Math.abs(sr - paintedSheet) < 0.0006) return;
       painted = p;
+      paintedSheet = sr;
       const at = p * count;
+
+      /* the next section comes up, draws closer as it comes, then grows the
+         last little bit as it takes the screen and settles flat */
+      if (sheet) {
+        if (reduced) {
+          sheet.style.transform = "";
+          sheet.style.borderTopLeftRadius = "";
+          sheet.style.borderTopRightRadius = "";
+        } else {
+          const closer = ease(through(sr, 0.04, 0.6));
+          /* it comes in, draws a little smaller inside the screen, then rises
+             and grows again and settles flat */
+          const shrink = ease(through(sr, 0, 0.34));
+          const grow = ease(through(sr, 0.34, 0.9));
+          const settle = ease(through(sr, 0.9, 1));
+          const sheetScale = mix(1, 0.93, shrink) + 0.1 * grow - 0.03 * settle;
+          const lift = (1 - closer) * 42;
+          const radius = mix(28, 0, through(sr, 0.45, 0.95));
+          sheet.style.transform =
+            `translate3d(0, ${lift.toFixed(2)}px, 0) scale(${sheetScale.toFixed(4)})`;
+          sheet.style.borderTopLeftRadius = `${radius.toFixed(1)}px`;
+          sheet.style.borderTopRightRadius = `${radius.toFixed(1)}px`;
+        }
+      }
 
       /* the three sit as her deck did: the one playing in front and full width,
          the other two behind it, narrower, lifted and tilted back, so the film
@@ -150,7 +185,11 @@ export function FilmStack() {
         const rank = t < 0 ? Math.min(2, -t) : 0;
         const grow = through(t, 0, GROW_END);
         const dip = through(t, GROW_END, DIP_END);
-        const out = through(t, OUT_START, 1);
+        /* the last film does not leave on its own: it holds the stage, and the
+           next section rises over it as a card. Nothing else follows it, so
+           there is no reason to clear the stage and leave bare paper behind */
+        const last = i === count - 1;
+        const out = last ? 0 : through(t, OUT_START, 1);
 
         /* it grows a lot with the scroll, bigger for each film after the first,
            gives a little of that back, and then goes up and out */
@@ -170,7 +209,7 @@ export function FilmStack() {
         const yPx = -(rank * lean);
         const rotX = rank * 4;
         const width = fullW * (1 - 0.066 * rank);
-        const opacity = t >= 1 ? 0 : 1 - through(t, FADE_START, 1);
+        const opacity = last ? 1 : t >= 1 ? 0 : 1 - through(t, FADE_START, 1);
 
         card.style.width = `${width.toFixed(1)}px`;
         card.style.transform =

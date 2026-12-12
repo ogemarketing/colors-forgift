@@ -86,7 +86,8 @@ function Index() {
       {/* STORY SCROLL */}
       <div
         ref={storyRef}
-        className={`relative overflow-hidden border-y-2 border-ink/10 bg-ink py-24 text-cream ${season.active ? "xmas-pattern" : ""}`}
+        data-hero-next=""
+        className={`hero-sheet relative overflow-hidden border-y-2 border-ink/10 bg-ink py-24 text-cream ${season.active ? "xmas-pattern" : ""}`}
         style={season.active ? seasonPatternStyle() : undefined}
       >
         <Butterfly
