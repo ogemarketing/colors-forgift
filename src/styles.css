@@ -1093,7 +1093,9 @@
   width: var(--fs-full-w);
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: clamp(14px, 1.7vw, 22px);
+  /* rounder than it was on every side, and the radius keeps its proportion as
+     the card grows because it scales with the card */
+  border-radius: clamp(24px, 3vw, 44px);
   /* the card's own surface is the page's warm cream, so a film that does not
      reach the card's edges shows cream, never a black letterbox */
   background: var(--cream);
@@ -1210,7 +1212,7 @@ body.film-lb-open > *:not(.film-lb):not(script) {
   position: relative;
   width: min(94vw, 1240px, calc(88vh * 16 / 9));
   aspect-ratio: 16 / 9;
-  border-radius: clamp(12px, 1.4vw, 20px);
+  border-radius: clamp(20px, 2.6vw, 38px);
   overflow: hidden;
   background: var(--cream);
   box-shadow: 0 28px 70px rgb(0 0 0 / 38%);
