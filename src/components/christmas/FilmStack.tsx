@@ -1,0 +1,147 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { asset } from "@/lib/asset";
+import { HeroWord } from "@/components/christmas/HeroWord";
+import { HERO_FILMS } from "@/components/christmas/heroFilms";
+
+/**
+ * The hero deck from her reference: films stacked as a staircase, the front
+ * card widest and lowest, each card behind it inset and lifted so only a strip
+ * of it shows, one word in the top-left of every card.
+ *
+ * One gesture moves exactly one card. A wheel has to travel 75px before it
+ * counts, then input is ignored for 900ms so a trackpad flick cannot fire three
+ * steps; a swipe has to travel 40px. While there is a card left to advance to,
+ * the gesture is taken and the page stays put; once the last card is at the
+ * front the hero stops taking input and the page scrolls on normally.
+ */
+
+const STEP_MS = 620;
+const LOCK_MS = 900;
+const WHEEL_THRESHOLD = 75;
+const SWIPE_THRESHOLD = 40;
+
+function rankOf(i: number, active: number) {
+  const rank = i - active;
+  if (rank === 0) return "front";
+  if (rank === 1) return "b1";
+  if (rank === 2) return "b2";
+  return "off";
+}
+
+export function FilmStack() {
+  const [active, setActive] = useState(0);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const activeRef = useRef(0);
+  const acc = useRef(0);
+  const lock = useRef(0);
+  const touchY = useRef<number | null>(null);
+  const last = HERO_FILMS.length - 1;
+  activeRef.current = active;
+
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      const now = performance.now();
+      if (now < lock.current) return false;
+      const next = activeRef.current + dir;
+      if (next < 0 || next > last) return false;
+      lock.current = now + LOCK_MS;
+      activeRef.current = next;
+      setActive(next);
+      return true;
+    },
+    [last],
+  );
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < 2) return;
+      const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
+      const next = activeRef.current + dir;
+      // nothing left to step to: hand the gesture back to the page
+      if (next < 0 || next > last) {
+        acc.current = 0;
+        return;
+      }
+      e.preventDefault();
+      acc.current += e.deltaY;
+      if (Math.abs(acc.current) < WHEEL_THRESHOLD) return;
+      if (step(dir)) acc.current = 0;
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      touchY.current = e.touches[0]?.clientY ?? null;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (touchY.current === null) return;
+      const y = e.touches[0]?.clientY;
+      if (y === undefined) return;
+      const dy = touchY.current - y;
+      const dir: 1 | -1 = dy > 0 ? 1 : -1;
+      const next = activeRef.current + dir;
+      if (next < 0 || next > last) return;
+      e.preventDefault();
+      if (Math.abs(dy) < SWIPE_THRESHOLD) return;
+      if (step(dir)) touchY.current = y;
+    };
+
+    const onTouchEnd = () => {
+      touchY.current = null;
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+    };
+  }, [last, step]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowDown" && e.key !== "PageDown" && e.key !== "ArrowUp" && e.key !== "PageUp") return;
+      const el = rootRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 120 || r.top > window.innerHeight - 120) return;
+      const dir: 1 | -1 = e.key === "ArrowDown" || e.key === "PageDown" ? 1 : -1;
+      if (step(dir)) e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [step]);
+
+  return (
+    <div className="fs" ref={rootRef}>
+      {/* the wordmark alone, centred above the deck: the site header is the only
+          bar on the page, so the hero carries no nav of its own */}
+      <HeroWord className="fs-word" />
+      <div className="fs-deck" style={{ "--fs-step": `${STEP_MS}ms` } as React.CSSProperties}>
+        {HERO_FILMS.map((film, i) => {
+          const rank = rankOf(i, active);
+          return (
+            <article key={film.id} className={`fs-card is-${rank}`}>
+              <video
+                src={asset(film.src)}
+                poster={asset(film.poster)}
+                autoPlay={rank === "front" || rank === "b1"}
+                muted
+                loop
+                playsInline
+                preload={rank === "off" ? "none" : "metadata"}
+              />
+              <span className="fs-label">{film.label}</span>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

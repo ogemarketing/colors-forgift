@@ -47,8 +47,8 @@ export function Header() {
             <Link
               key={l.to}
               to={l.to}
-              className="rounded-full px-3 py-2 text-sm font-medium text-ink/75 transition-colors hover:bg-ink/5 hover:text-ink"
-              activeProps={{ className: "rounded-full px-3 py-2 text-sm font-semibold bg-ink/5 text-ink" }}
+              className="hdr-link rounded-full px-3 py-2 text-sm font-medium text-ink/75 transition-colors hover:bg-ink/5 hover:text-ink"
+              activeProps={{ className: "hdr-link rounded-full px-3 py-2 text-sm font-semibold bg-ink/5 text-ink" }}
             >
               {t(l.key)}
             </Link>
@@ -95,7 +95,7 @@ export function Header() {
               key={l.to}
               to={l.to}
               onClick={() => setOpen(false)}
-              className="block border-b border-ink/5 py-3 font-display text-lg"
+              className="hdr-link block border-b border-ink/5 py-3 font-display text-lg"
             >
               {t(l.key)}
             </Link>

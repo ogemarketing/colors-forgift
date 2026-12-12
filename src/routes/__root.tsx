@@ -19,6 +19,7 @@ import { InstagramFeed } from "@/components/InstagramFeed";
 import { LanguageGate } from "@/components/LanguageGate";
 import { BrandIntro } from "@/components/BrandIntro";
 import { SeasonLayer } from "@/components/christmas/SeasonLayer";
+import { useSeason } from "@/lib/season";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -111,8 +112,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  /* the season class belongs in the server markup too, so the seasonal rules
+     apply on the very first paint instead of one paint later */
+  const { active: seasonOn } = useSeason();
   return (
-    <html lang="en">
+    <html lang="en" className={seasonOn ? "season" : undefined}>
       <head>
         <HeadContent />
       </head>

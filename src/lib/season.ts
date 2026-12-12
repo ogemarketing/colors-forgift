@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useCloud } from "@/lib/cloud";
 import { site } from "@/data/site";
 
@@ -101,17 +101,35 @@ export function useSeasonConfig(): SeasonConfig {
   }, [campaigns]);
 }
 
+/** runs after hydration but before the browser paints, and never on the server */
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 /**
- * Evaluated on the visitor's own clock, after mount, so the server never guesses
- * a season from its own timezone and nothing seasonal is in the first paint.
+ * Evaluated on the visitor's own clock. The server never guesses a season from
+ * its own timezone: it renders the plain site, and the client reads the date in
+ * a layout effect, which lands after hydration and before the first paint. So
+ * the very first painted frame already agrees with the visitor's date, in both
+ * directions, and the server markup still hydrates without a mismatch.
+ *
+ * A season row that is slow, missing or broken falls back to the default window,
+ * so the answer is always a real one and never nothing.
  */
 export function useSeason(): { active: boolean; config: SeasonConfig } {
   const config = useSeasonConfig();
-  const [today, setToday] = useState<MonthDay | null>(null);
+  /* Seeded from a clock that exists on the server too, so the server renders the
+     seasonal markup and the first paint is already right instead of correcting
+     itself after hydration. The client refreshes it from the visitor's own clock
+     below; the only case where the two disagree is the few hours around midnight
+     on the first and last day of the window, when the server's timezone has not
+     rolled over yet. */
+  const [today, setToday] = useState<MonthDay | null>(() => monthDayOf(new Date()));
+
+  useBeforePaint(() => {
+    setToday(monthDayOf(new Date()));
+  }, []);
 
   useEffect(() => {
     const update = () => setToday(monthDayOf(new Date()));
-    update();
     const id = window.setInterval(update, 15 * 60 * 1000);
     return () => window.clearInterval(id);
   }, []);

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { useSeason } from "@/lib/season";
 import { Snowfall } from "./Snowfall";
 
@@ -8,10 +8,13 @@ import { Snowfall } from "./Snowfall";
  * window. It sets the `season` class on <html> so the seasonal button and accent
  * rules in styles.css only ever apply while the season is on.
  */
+/** the class has to be on <html> before the first paint, not after it */
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 export function SeasonLayer() {
   const { active } = useSeason();
 
-  useEffect(() => {
+  useBeforePaint(() => {
     const el = document.documentElement;
     el.classList.toggle("season", active);
     return () => el.classList.remove("season");

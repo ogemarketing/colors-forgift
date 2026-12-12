@@ -705,10 +705,9 @@
 
 
 /* Christmas hero word: the real Colors logo in the season green with snow on
-   the top edge of the letters, then the lights cable and the pair from her
-   poster. The logo keeps the letterforms of the brand mark instead of a typed
-   word, so the hero says the name in the brand's own shape. */
-.season .xmas-hero-word {
+   the letters, standing alone in the middle of the hero. The product films
+   float around it, so the word keeps clear space on every side. */
+.xmas-hero-word {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -717,160 +716,28 @@
   filter: drop-shadow(0 10px 16px rgb(15 100 32 / 18%));
 }
 
-.season .xmas-hero-word__logo {
+.xmas-hero-word__logo {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.season .xmas-hero-lights {
-  position: absolute;
-  inset-inline: 7%;
-  /* hung from the letters' baseline: the ends sit on the logo, the sag hangs
-     in the empty space above the sleigh and deer */
-  top: 34%;
-  width: 86%;
-  height: 26%;
-  z-index: 2;
-  pointer-events: none;
+/* The word is the whole hero now, so it takes a little more room than it had
+   when a headline and two buttons sat under it, and the films stay off it. */
+.xmas-hero-word {
+  max-width: min(86vw, 340px);
 }
 
-.season .xmas-hero-bulb {
-  animation: xmas-bulb 3.4s ease-in-out infinite;
-}
-
-@keyframes xmas-bulb {
-  0%,
-  100% {
-    opacity: 0.88;
-  }
-  50% {
-    opacity: 1;
+@media (min-width: 640px) {
+  .xmas-hero-word {
+    max-width: 480px;
   }
 }
 
-/* The pair sits on one line: the sleigh entering from the left edge, the deer
-   leaving through the right one, with the empty space the poster leaves between
-   them. Both are cut from the poster, so both keep its crop at the screen edge. */
-.season .xmas-hero-pair {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  width: 100%;
-  margin-top: -14px;
-}
-
-.season .xmas-hero-sleigh {
-  width: 50%;
-  max-width: 204px;
-  height: auto;
-  margin-inline-start: -24px;
-}
-
-.season .xmas-hero-deer {
-  width: 40%;
-  max-width: 168px;
-  height: auto;
-  margin-inline-end: -24px;
-}
-
-/* The pair moves the way the poster would if it were a shot from a film: the
-   sleigh rides over the snow, the deer bounds beside it. Both keep inside their
-   crop at the screen edge, so the motion never exposes a cut. */
-.season .xmas-hero-sleigh {
-  animation: xmas-sleigh-ride 7s ease-in-out infinite;
-}
-
-.season .xmas-hero-deer {
-  animation: xmas-deer-bound 7s ease-in-out infinite;
-}
-
-@keyframes xmas-sleigh-ride {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
+@media (min-width: 1024px) {
+  .xmas-hero-word {
+    max-width: 520px;
   }
-  25% {
-    transform: translate3d(-3px, -5px, 0) rotate(-1.1deg);
-  }
-  50% {
-    transform: translate3d(0, -1px, 0) rotate(0.2deg);
-  }
-  75% {
-    transform: translate3d(3px, -6px, 0) rotate(1.1deg);
-  }
-}
-
-@keyframes xmas-deer-bound {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  6% {
-    transform: translate3d(-4px, -13px, 0) rotate(-2deg);
-  }
-  13%,
-  33% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  39% {
-    transform: translate3d(5px, -9px, 0) rotate(1.6deg);
-  }
-  46%,
-  66% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  72% {
-    transform: translate3d(-4px, -13px, 0) rotate(-2deg);
-  }
-  79% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  86% {
-    transform: translate3d(5px, -9px, 0) rotate(1.6deg);
-  }
-  93% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .season .xmas-hero-bulb {
-    animation: none;
-  }
-
-  .season .xmas-hero-sleigh,
-  .season .xmas-hero-deer {
-    animation: none;
-  }
-}
-
-
-/* Three films in one tidy row under the buttons, so the poster word keeps the
-   empty space around it. */
-.season .xmas-hero-row {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  margin-top: 18px;
-  width: 100%;
-}
-
-.season .xmas-hero-row__card {
-  flex: 1 1 0;
-  max-width: 108px;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 2px solid rgb(26 26 26 / 12%);
-  background: var(--cream, #f7f2ea);
-  box-shadow: 0 6px 14px rgb(60 40 20 / 12%);
-}
-
-.season .xmas-hero-row__card video {
-  display: block;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
 }
 
 /* ---- the brand intro: her clay butterfly becomes the Colors mark ---------- */
@@ -924,4 +791,349 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgb(60 40 20 / 45%);
+}
+
+/* ---------- season hero: floating photo cloud ---------- */
+.season .cloud-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(300px, 32vw, 430px);
+  overflow: hidden;
+  --k: 1;
+}
+
+.season .cloud-card {
+  position: absolute;
+  width: calc(var(--w) * var(--k) * 1px);
+  height: calc(var(--h) * var(--k) * 1px);
+  border-radius: 14px;
+  overflow: hidden;
+  transform: translate3d(0, 0, 0) rotate(var(--r));
+  animation: cloud-drift var(--dur) ease-in-out var(--delay) infinite alternate;
+  will-change: transform;
+}
+
+.season .cloud-card video,
+.season .cloud-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.season .cloud-card.is-far {
+  filter: blur(1.4px) saturate(0.95);
+}
+
+.season .cloud-card.is-mid {
+  filter: blur(0.7px);
+}
+
+.season .cloud-card.is-fading {
+  animation:
+    cloud-drift var(--dur) ease-in-out var(--delay) infinite alternate,
+    cloud-fade var(--fdur, 20s) ease-in-out var(--delay) infinite;
+}
+
+@keyframes cloud-drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(var(--r));
+  }
+  to {
+    transform: translate3d(var(--dx), var(--dy), 0) rotate(calc(var(--r) + var(--dr)));
+  }
+}
+
+@keyframes cloud-fade {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 639px) {
+  .season .cloud-stage {
+    height: 272px;
+    --k: 0.5;
+  }
+
+  .season .cloud-card {
+    border-radius: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season .cloud-card {
+    animation: none;
+  }
+}
+
+.xmas-hero-word .wm {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+.wm-piece {
+  position: absolute;
+  will-change: transform;
+}
+
+.wm-piece img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the entrance: her 4s clip's masked rise, inside the cylinder roll she described */
+.wm-cyl {
+  position: absolute;
+  inset: 0;
+}
+
+.wm-mask {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.wm-mask img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wm.is-soft .wm-cyl {
+  filter: blur(3px);
+  transform: perspective(700px) translateX(-58%) rotateY(-78deg);
+}
+
+.wm.is-soft .wm-mask img {
+  transform: translateY(100%);
+}
+
+.wm.is-go .wm-cyl {
+  animation: wm-cyl-roll 620ms cubic-bezier(0.22, 0.7, 0.28, 1) var(--wm-delay, 0ms) both;
+}
+
+.wm.is-go .wm-mask img {
+  animation: wm-rise 540ms cubic-bezier(0.16, 0.84, 0.28, 1) var(--wm-delay, 0ms) both;
+}
+
+@keyframes wm-cyl-roll {
+  0% {
+    filter: blur(3px);
+    transform: perspective(700px) translateX(-58%) rotateY(-78deg);
+  }
+  62% {
+    filter: blur(0);
+  }
+  66% {
+    transform: perspective(700px) translateX(7%) rotateY(7deg);
+  }
+  86% {
+    transform: perspective(700px) translateX(-2%) rotateY(-2deg);
+  }
+  100% {
+    filter: blur(0);
+    transform: perspective(700px) translateX(0) rotateY(0);
+  }
+}
+
+@keyframes wm-rise {
+  0% {
+    transform: translateY(100%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-piece {
+    transform: none;
+    opacity: 1;
+    filter: none;
+    animation: none;
+    transition: none;
+  }
+
+  .wm-cyl,
+  .wm-mask img {
+    animation: none !important;
+    filter: none;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm.is-revealing .wm-piece,
+  .wm.is-revealing {
+    animation: none;
+  }
+}
+
+/* ---- the hero film deck (her NXTDT reference) ---------------------------- */
+/* Films stacked as a staircase: the front card widest and lowest, each card
+   behind it inset and lifted so only a strip shows, one word in the top-left of
+   every card. One gesture moves exactly one card; the front card drops away and
+   the one behind takes its place. */
+.fs {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* the hero carries no bar of its own: the wordmark sits centred above the deck */
+.fs-word {
+  flex: none;
+  max-width: clamp(160px, 23vw, 320px);
+}
+
+/* the site header's own links: a small, quick move when the pointer touches one,
+   and a press feedback so a tap reads on touch too */
+.hdr-link {
+  will-change: transform;
+  transition:
+    transform 160ms cubic-bezier(0.3, 0.8, 0.3, 1),
+    color 160ms ease,
+    background-color 160ms ease;
+}
+
+.hdr-link:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.hdr-link:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 90ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hdr-link:hover,
+  .hdr-link:active {
+    transform: none;
+  }
+}
+
+.fs-deck {
+  --fs-cards-h: min(42vh, 350px);
+  --fs-lift: clamp(86px, 9vw, 150px);
+  position: relative;
+  width: min(92vw, 760px);
+  height: calc(var(--fs-cards-h) + var(--fs-lift));
+  margin-top: clamp(14px, 2.4vh, 28px);
+  overflow: hidden;
+  animation: fs-deck-in 1000ms cubic-bezier(0.2, 0.8, 0.25, 1) 1400ms both;
+}
+
+@keyframes fs-deck-in {
+  from {
+    opacity: 0;
+    transform: translateY(30%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fs-card {
+  position: absolute;
+  top: var(--fs-lift);
+  left: 0;
+  right: 0;
+  height: 150%;
+  overflow: hidden;
+  border-radius: clamp(14px, 1.7vw, 22px);
+  background: #14110d;
+  box-shadow: 0 22px 48px rgb(15 40 20 / 20%);
+  z-index: 3;
+  transition:
+    top var(--fs-step, 620ms) cubic-bezier(0.22, 0.75, 0.28, 1),
+    left var(--fs-step, 620ms) cubic-bezier(0.22, 0.75, 0.28, 1),
+    right var(--fs-step, 620ms) cubic-bezier(0.22, 0.75, 0.28, 1),
+    box-shadow var(--fs-step, 620ms) ease;
+}
+
+.fs-card video,
+.fs-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fs-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 30%;
+  background: linear-gradient(180deg, rgb(0 0 0 / 32%), transparent);
+  pointer-events: none;
+}
+
+.fs-label {
+  position: absolute;
+  left: clamp(14px, 1.8vw, 26px);
+  top: clamp(9px, 1vw, 14px);
+  z-index: 2;
+  font-size: clamp(15px, 1.65vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 1px 16px rgb(0 0 0 / 40%);
+}
+
+.fs-card.is-b1 {
+  top: calc(var(--fs-lift) - clamp(28px, 3.4vw, 52px));
+  left: 6.2%;
+  right: 6.2%;
+  z-index: 2;
+}
+
+.fs-card.is-b2 {
+  top: calc(var(--fs-lift) - clamp(66px, 8.6vw, 130px));
+  left: 13.3%;
+  right: 13.3%;
+  z-index: 1;
+}
+
+.fs-card.is-off {
+  top: calc(var(--fs-lift) + 106%);
+  left: 13.3%;
+  right: 13.3%;
+  z-index: 0;
+}
+
+.fs-card.is-b1 .fs-label,
+.fs-card.is-b2 .fs-label {
+  opacity: 0.55;
+}
+
+@media (max-width: 639px) {
+  .fs-word {
+    max-width: min(52vw, 190px);
+  }
+
+  .fs-deck {
+    --fs-cards-h: min(44vh, 320px);
+    --fs-lift: clamp(78px, 20vw, 116px);
+    width: 94vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-deck {
+    animation: none;
+  }
+
+  .fs-card {
+    transition: none;
+  }
 }
