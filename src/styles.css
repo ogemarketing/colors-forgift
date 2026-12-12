@@ -1060,6 +1060,15 @@
   }
 }
 
+/* the deck's own depth: the stack leans a couple of degrees with the pointer */
+.fs-stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: perspective(1400px) rotateX(var(--fs-tilt-x, 0deg)) rotateY(var(--fs-tilt-y, 0deg));
+  transition: transform 420ms cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+
 .fs-card {
   position: absolute;
   top: var(--fs-lift);
@@ -1071,11 +1080,19 @@
   background: #14110d;
   box-shadow: 0 22px 48px rgb(15 40 20 / 20%);
   z-index: 3;
+  /* each card carries its own lift, scale and lean, hinged at its base, so the
+     stack settles into place instead of sliding: the card taking the front
+     rises and squares up, the ones behind fall back and tip away, and they
+     arrive in a short stagger rather than all at once */
+  transform-origin: 50% 100%;
+  transform: translate3d(0, 0, 0) scale(1) rotateX(0deg);
+  will-change: transform;
   transition:
     top var(--fs-step, 620ms) cubic-bezier(0.22, 0.75, 0.28, 1),
     left var(--fs-step, 620ms) cubic-bezier(0.22, 0.75, 0.28, 1),
     right var(--fs-step, 620ms) cubic-bezier(0.22, 0.75, 0.28, 1),
-    box-shadow var(--fs-step, 620ms) ease;
+    box-shadow var(--fs-step, 620ms) ease,
+    transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .fs-card video,
@@ -1112,6 +1129,8 @@
   left: 6.2%;
   right: 6.2%;
   z-index: 2;
+  transform: translate3d(0, 0, 0) scale(0.992) rotateX(4deg);
+  transition-delay: 45ms;
 }
 
 .fs-card.is-b2 {
@@ -1119,6 +1138,8 @@
   left: 13.3%;
   right: 13.3%;
   z-index: 1;
+  transform: translate3d(0, -2px, 0) scale(0.978) rotateX(7deg);
+  transition-delay: 90ms;
 }
 
 .fs-card.is-off {
@@ -1126,6 +1147,8 @@
   left: 13.3%;
   right: 13.3%;
   z-index: 0;
+  transform: translate3d(0, 26px, 0) scale(0.95) rotateX(10deg);
+  transition-delay: 120ms;
 }
 
 .fs-card.is-b1 .fs-label,
@@ -1150,7 +1173,16 @@
     animation: none;
   }
 
-  .fs-card {
+  .fs-stage {
+    transform: none;
+    transition: none;
+  }
+
+  .fs-card,
+  .fs-card.is-b1,
+  .fs-card.is-b2,
+  .fs-card.is-off {
+    transform: none;
     transition: none;
   }
 }

@@ -44,6 +44,8 @@ export function FilmStack() {
   const acc = useRef(0);
   const lock = useRef(0);
   const touchY = useRef<number | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const list = films ?? [];
   const last = list.length - 1;
   activeRef.current = active;
@@ -122,6 +124,52 @@ export function FilmStack() {
     };
   }, [last, step, openFilm]);
 
+  /* each card's film runs while that card is actually on screen and rests when
+     it is not, so a card that steps in starts from its first frame instead of
+     arriving mid-loop */
+  useEffect(() => {
+    const cards = cardRefs.current.filter(Boolean) as HTMLElement[];
+    if (!cards.length || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const video = entry.target.querySelector("video");
+          if (!video) continue;
+          if (entry.isIntersecting) {
+            const started = video.play();
+            if (started && typeof started.catch === "function") started.catch(() => {});
+          } else {
+            video.pause();
+          }
+        }
+      },
+      { threshold: 0.35 },
+    );
+    cards.forEach((card) => io.observe(card));
+    return () => io.disconnect();
+  }, [list.length]);
+
+  /* the whole stack leans a couple of degrees with the pointer: depth the page
+     does not give it. Touch and reduced-motion visitors get none of it. */
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = stage.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    stage.style.setProperty("--fs-tilt-y", `${(x * 5).toFixed(2)}deg`);
+    stage.style.setProperty("--fs-tilt-x", `${(-y * 4).toFixed(2)}deg`);
+  };
+
+  const onPointerLeave = () => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    stage.style.setProperty("--fs-tilt-y", "0deg");
+    stage.style.setProperty("--fs-tilt-x", "0deg");
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (openFilm !== null) return;
@@ -142,12 +190,21 @@ export function FilmStack() {
       {/* the wordmark alone, centred above the deck: the site header is the only
           bar on the page, so the hero carries no nav of its own */}
       <HeroWord className="fs-word" />
-      <div className="fs-deck" style={{ "--fs-step": `${STEP_MS}ms` } as React.CSSProperties}>
+      <div
+        className="fs-deck"
+        style={{ "--fs-step": `${STEP_MS}ms` } as React.CSSProperties}
+        onPointerMove={onPointerMove}
+        onPointerLeave={onPointerLeave}
+      >
+        <div className="fs-stage" ref={stageRef}>
         {list.map((film, i) => {
           const rank = rankOf(i, active);
           return (
             <article
               key={film.id}
+              ref={(el) => {
+                cardRefs.current[i] = el;
+              }}
               className={`fs-card is-${rank}`}
               onClick={rank === "front" ? () => setOpenFilm(i) : undefined}
               onKeyDown={
@@ -177,6 +234,7 @@ export function FilmStack() {
             </article>
           );
         })}
+        </div>
       </div>
 
       <FilmLightbox film={openFilm === null ? null : list[openFilm] ?? null} onClose={() => setOpenFilm(null)} />

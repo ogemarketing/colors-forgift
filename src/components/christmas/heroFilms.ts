@@ -33,7 +33,8 @@ export const HERO_FILMS: HeroFilm[] = [
   { id: "gift-earrings", label: "A little sparkle.", src: "/videos/gift-earrings.mp4", poster: "/videos/gift-earrings.jpg" },
   { id: "stocking-ornament", label: "Ready to hang.", src: "/videos/stocking-ornament.mp4", poster: "/videos/stocking-ornament.jpg" },
   { id: "croissant-keychain", label: "For the sweet tooth.", src: "/videos/croissant-keychain.mp4", poster: "/videos/croissant-keychain.jpg" },
-  { id: "cocoa-and-mug", label: "Made for the table.", src: "/videos/cocoa-and-mug.mp4", poster: "/videos/cocoa-and-mug.jpg" },
+  { id: "cocoa-table", label: "Poured by hand.", src: "/videos/cocoa-table.mp4", poster: "/videos/cocoa-table.jpg" },
+  { id: "bow-mug", label: "Tied with a bow.", src: "/videos/bow-mug.mp4", poster: "/videos/bow-mug.jpg" },
   { id: "gingerbread-mug", label: "Unwrapped by hand.", src: "/videos/gingerbread-mug.mp4", poster: "/videos/gingerbread-mug.jpg" },
   { id: "santa-mug", label: "Sipped all season.", src: "/videos/santa-mug.mp4", poster: "/videos/santa-mug.jpg" },
 ];
