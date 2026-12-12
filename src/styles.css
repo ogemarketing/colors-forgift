@@ -1039,11 +1039,14 @@
 }
 
 .fs-deck {
-  --fs-cards-h: min(42vh, 350px);
+  /* the card takes the film's own 16:9 shape at every width, so the whole frame
+     shows and nothing around the subject is cropped away. The deck's height
+     follows from the card's width rather than from the viewport's height. */
+  --fs-cards-w: min(92vw, 760px);
   --fs-lift: clamp(86px, 9vw, 150px);
   position: relative;
-  width: min(92vw, 760px);
-  height: calc(var(--fs-cards-h) + var(--fs-lift));
+  width: var(--fs-cards-w);
+  height: calc(var(--fs-cards-w) * 9 / 16 + var(--fs-lift));
   margin-top: clamp(14px, 2.4vh, 28px);
   overflow: hidden;
   animation: fs-deck-in 1000ms cubic-bezier(0.2, 0.8, 0.25, 1) 1400ms both;
@@ -1074,7 +1077,8 @@
   top: var(--fs-lift);
   left: 0;
   right: 0;
-  height: 150%;
+  height: auto;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: clamp(14px, 1.7vw, 22px);
   background: #14110d;
@@ -1100,7 +1104,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .fs-card::after {
@@ -1162,9 +1166,8 @@
   }
 
   .fs-deck {
-    --fs-cards-h: min(44vh, 320px);
+    --fs-cards-w: 94vw;
     --fs-lift: clamp(78px, 20vw, 116px);
-    width: 94vw;
   }
 }
 
@@ -1216,29 +1219,41 @@ body.film-lb-open > *:not(.film-lb):not(script) {
   to { opacity: 1; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .film-lb {
+    animation: none;
+  }
+}
+
 .film-lb__stage {
   display: flex;
   align-items: center;
   justify-content: center;
   width: min(94vw, 1240px);
   height: min(88vh, 800px);
-  animation: film-lb-grow 260ms cubic-bezier(0.2, 0.8, 0.25, 1);
 }
 
-@keyframes film-lb-grow {
-  from { transform: scale(0.94); opacity: 0.6; }
-  to { transform: scale(1); opacity: 1; }
-}
-
-.film-lb__stage video,
-.film-lb__stage img {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 100%;
+/* the film's own frame: one box, sized before the video has loaded, so the card
+   can grow into it from a real measurement rather than a guess. The films are
+   all 640x360, so the frame is that shape at whatever size the screen allows. */
+.film-lb__frame {
+  position: relative;
+  width: min(94vw, 1240px, calc(88vh * 16 / 9));
+  aspect-ratio: 16 / 9;
   border-radius: clamp(12px, 1.4vw, 20px);
+  overflow: hidden;
+  background: #0d0b08;
   box-shadow: 0 28px 70px rgb(0 0 0 / 38%);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.film-lb__frame video,
+.film-lb__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* no browser media controls over the film: no picture-in-picture button */

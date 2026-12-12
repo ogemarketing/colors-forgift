@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
 import { HeroWord } from "@/components/christmas/HeroWord";
 import { pickHeroFilms, type HeroFilm } from "@/components/christmas/heroFilms";
-import { FilmLightbox } from "@/components/christmas/FilmLightbox";
+import { FilmLightbox, type FilmOrigin } from "@/components/christmas/FilmLightbox";
 
 /**
  * The hero deck from her reference: films stacked as a staircase, the front
@@ -45,6 +45,8 @@ export function FilmStack() {
   const lock = useRef(0);
   const touchY = useRef<number | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const deckRef = useRef<HTMLDivElement | null>(null);
+  const openOrigin = useRef<FilmOrigin | null>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const list = films ?? [];
   const last = list.length - 1;
@@ -52,6 +54,33 @@ export function FilmStack() {
 
   useEffect(() => {
     setFilms(pickHeroFilms());
+  }, []);
+
+  /* the card's own box on screen (the part the deck does not clip) and how far
+     into its film it had got, so the lightbox can grow out of exactly there */
+  const openCard = useCallback((i: number) => {
+    const card = cardRefs.current[i];
+    const deck = deckRef.current;
+    if (card) {
+      const r = card.getBoundingClientRect();
+      const d = deck?.getBoundingClientRect();
+      const left = d ? Math.max(r.left, d.left) : r.left;
+      const top = d ? Math.max(r.top, d.top) : r.top;
+      const right = d ? Math.min(r.right, d.right) : r.right;
+      const bottom = d ? Math.min(r.bottom, d.bottom) : r.bottom;
+      const video = card.querySelector("video");
+      openOrigin.current = {
+        left,
+        top,
+        width: Math.max(1, right - left),
+        height: Math.max(1, bottom - top),
+        radius: window.getComputedStyle(card).borderTopLeftRadius || "20px",
+        time: video?.currentTime ?? 0,
+      };
+    } else {
+      openOrigin.current = null;
+    }
+    setOpenFilm(i);
   }, []);
 
   const step = useCallback(
@@ -192,6 +221,7 @@ export function FilmStack() {
       <HeroWord className="fs-word" />
       <div
         className="fs-deck"
+        ref={deckRef}
         style={{ "--fs-step": `${STEP_MS}ms` } as React.CSSProperties}
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
@@ -206,13 +236,13 @@ export function FilmStack() {
                 cardRefs.current[i] = el;
               }}
               className={`fs-card is-${rank}`}
-              onClick={rank === "front" ? () => setOpenFilm(i) : undefined}
+              onClick={rank === "front" ? () => openCard(i) : undefined}
               onKeyDown={
                 rank === "front"
                   ? (e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
-                        setOpenFilm(i);
+                        openCard(i);
                       }
                     }
                   : undefined
@@ -237,7 +267,11 @@ export function FilmStack() {
         </div>
       </div>
 
-      <FilmLightbox film={openFilm === null ? null : list[openFilm] ?? null} onClose={() => setOpenFilm(null)} />
+      <FilmLightbox
+        film={openFilm === null ? null : list[openFilm] ?? null}
+        origin={openOrigin.current}
+        onClose={() => setOpenFilm(null)}
+      />
     </div>
   );
 }
