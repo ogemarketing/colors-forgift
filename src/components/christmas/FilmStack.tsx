@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
 import { HeroWord } from "@/components/christmas/HeroWord";
-import { pickHeroFilms, type HeroFilm } from "@/components/christmas/heroFilms";
+import { filmLabel, pickHeroFilms, type HeroFilm } from "@/components/christmas/heroFilms";
+import { useLang } from "@/lib/i18n";
 import { FilmLightbox, type FilmOrigin } from "@/components/christmas/FilmLightbox";
 
 /**
@@ -36,6 +37,7 @@ function rankOf(i: number, active: number) {
 }
 
 export function FilmStack() {
+  const { lang } = useLang();
   const [films, setFilms] = useState<HeroFilm[] | null>(null);
   const [active, setActive] = useState(0);
   const [openFilm, setOpenFilm] = useState<number | null>(null);
@@ -229,6 +231,7 @@ export function FilmStack() {
         <div className="fs-stage" ref={stageRef}>
         {list.map((film, i) => {
           const rank = rankOf(i, active);
+          const label = filmLabel(film, lang);
           return (
             <article
               key={film.id}
@@ -249,7 +252,13 @@ export function FilmStack() {
               }
               role={rank === "front" ? "button" : undefined}
               tabIndex={rank === "front" ? 0 : undefined}
-              aria-label={rank === "front" ? `Open the film: ${film.label}` : undefined}
+              aria-label={
+                rank === "front"
+                  ? lang === "ar"
+                    ? `افتح الفيلم: ${label}`
+                    : `Open the film: ${label}`
+                  : undefined
+              }
             >
               <video
                 src={asset(film.src)}
@@ -260,7 +269,7 @@ export function FilmStack() {
                 playsInline
                 preload={rank === "off" ? "none" : "metadata"}
               />
-              <span className="fs-label">{film.label}</span>
+              <span className="fs-label">{label}</span>
             </article>
           );
         })}

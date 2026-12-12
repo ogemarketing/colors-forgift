@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { asset } from "@/lib/asset";
-import type { HeroFilm } from "@/components/christmas/heroFilms";
+import { filmLabel, type HeroFilm } from "@/components/christmas/heroFilms";
+import { useLang } from "@/lib/i18n";
 
 /** where the tapped card was on screen, and where its film had got to */
 export type FilmOrigin = {
@@ -52,6 +53,7 @@ export function FilmLightbox({
   const frameRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const { lang } = useLang();
   const closing = useRef(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [posterFailed, setPosterFailed] = useState(false);
@@ -167,12 +169,15 @@ export function FilmLightbox({
 
   if (!film) return null;
 
+  /* the label the visitor reads, in the language the site is in */
+  const label = filmLabel(film, lang);
+
   return createPortal(
     <div
       className="film-lb"
       role="dialog"
       aria-modal="true"
-      aria-label={film.label}
+      aria-label={label}
       onClick={requestClose}
       ref={shellRef}
     >
@@ -184,9 +189,9 @@ export function FilmLightbox({
         <div className="film-lb__frame" ref={frameRef}>
           {videoFailed ? (
             posterFailed ? (
-              <div className="film-lb__fallback">{film.label}</div>
+              <div className="film-lb__fallback">{label}</div>
             ) : (
-              <img src={asset(film.poster)} alt={film.label} onError={() => setPosterFailed(true)} />
+              <img src={asset(film.poster)} alt={label} onError={() => setPosterFailed(true)} />
             )
           ) : (
             <video
@@ -201,7 +206,7 @@ export function FilmLightbox({
               disablePictureInPicture
               preload="auto"
               onError={() => setVideoFailed(true)}
-              aria-label={film.label}
+              aria-label={label}
             />
           )}
         </div>

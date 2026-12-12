@@ -1118,7 +1118,8 @@
 
 .fs-label {
   position: absolute;
-  left: clamp(14px, 1.8vw, 26px);
+  /* logical, so the label sits top-right when the page is in Arabic */
+  inset-inline-start: clamp(14px, 1.8vw, 26px);
   top: clamp(9px, 1vw, 14px);
   z-index: 2;
   font-size: clamp(15px, 1.65vw, 24px);

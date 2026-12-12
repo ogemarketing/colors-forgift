@@ -19,24 +19,31 @@
 export type HeroFilm = {
   id: string;
   label: string;
+  /** her Egyptian Arabic wording, word for word; never retranslate it here */
+  labelAr: string;
   src: string;
   poster: string;
 };
 
+/** The film's label in the site's current language. */
+export function filmLabel(film: HeroFilm, lang: "en" | "ar"): string {
+  return lang === "ar" ? film.labelAr : film.label;
+}
+
 export const HERO_FILMS: HeroFilm[] = [
-  { id: "car-charm", label: "Keep it close.", src: "/videos/car-charm.mp4", poster: "/videos/car-charm.jpg" },
-  { id: "tote-bag", label: "Carry it everywhere.", src: "/videos/tote-bag.mp4", poster: "/videos/tote-bag.jpg" },
-  { id: "totti-pillow", label: "Soft on the shelf.", src: "/videos/totti-pillow.mp4", poster: "/videos/totti-pillow.jpg" },
-  { id: "cookie-decorating", label: "Made together.", src: "/videos/cookie-decorating.mp4", poster: "/videos/cookie-decorating.jpg" },
-  { id: "santa-earrings", label: "Worn all season.", src: "/videos/santa-earrings.mp4", poster: "/videos/santa-earrings.jpg" },
-  { id: "reindeer-ornament", label: "Hung with care.", src: "/videos/reindeer-ornament.mp4", poster: "/videos/reindeer-ornament.jpg" },
-  { id: "gift-earrings", label: "A little sparkle.", src: "/videos/gift-earrings.mp4", poster: "/videos/gift-earrings.jpg" },
-  { id: "stocking-ornament", label: "Ready to hang.", src: "/videos/stocking-ornament.mp4", poster: "/videos/stocking-ornament.jpg" },
-  { id: "croissant-keychain", label: "For the sweet tooth.", src: "/videos/croissant-keychain.mp4", poster: "/videos/croissant-keychain.jpg" },
-  { id: "cocoa-table", label: "Poured by hand.", src: "/videos/cocoa-table.mp4", poster: "/videos/cocoa-table.jpg" },
-  { id: "bow-mug", label: "Tied with a bow.", src: "/videos/bow-mug.mp4", poster: "/videos/bow-mug.jpg" },
-  { id: "gingerbread-mug", label: "Unwrapped by hand.", src: "/videos/gingerbread-mug.mp4", poster: "/videos/gingerbread-mug.jpg" },
-  { id: "santa-mug", label: "Sipped all season.", src: "/videos/santa-mug.mp4", poster: "/videos/santa-mug.jpg" },
+  { id: "car-charm", label: "Keep it close.", labelAr: "خليه معاك", src: "/videos/car-charm.mp4", poster: "/videos/car-charm.jpg" },
+  { id: "tote-bag", label: "Carry it everywhere.", labelAr: "معاك في كل حتة", src: "/videos/tote-bag.mp4", poster: "/videos/tote-bag.jpg" },
+  { id: "totti-pillow", label: "Soft on the shelf.", labelAr: "دافي على الرف", src: "/videos/totti-pillow.mp4", poster: "/videos/totti-pillow.jpg" },
+  { id: "cookie-decorating", label: "Made together.", labelAr: "اتعملوا مع بعض", src: "/videos/cookie-decorating.mp4", poster: "/videos/cookie-decorating.jpg" },
+  { id: "santa-earrings", label: "Worn all season.", labelAr: "للبس طول السيزون", src: "/videos/santa-earrings.mp4", poster: "/videos/santa-earrings.jpg" },
+  { id: "reindeer-ornament", label: "Hung with care.", labelAr: "متعلق بحب", src: "/videos/reindeer-ornament.mp4", poster: "/videos/reindeer-ornament.jpg" },
+  { id: "gift-earrings", label: "A little sparkle.", labelAr: "لمعة صغيرة", src: "/videos/gift-earrings.mp4", poster: "/videos/gift-earrings.jpg" },
+  { id: "stocking-ornament", label: "Ready to hang.", labelAr: "جاهز يتعلق", src: "/videos/stocking-ornament.mp4", poster: "/videos/stocking-ornament.jpg" },
+  { id: "croissant-keychain", label: "For the sweet tooth.", labelAr: "للي بيحب الحلو", src: "/videos/croissant-keychain.mp4", poster: "/videos/croissant-keychain.jpg" },
+  { id: "cocoa-table", label: "Poured by hand.", labelAr: "بدفا الإيد", src: "/videos/cocoa-table.mp4", poster: "/videos/cocoa-table.jpg" },
+  { id: "bow-mug", label: "Tied with a bow.", labelAr: "بفيونكة حب", src: "/videos/bow-mug.mp4", poster: "/videos/bow-mug.jpg" },
+  { id: "gingerbread-mug", label: "Unwrapped by hand.", labelAr: "لصاحب واحشني", src: "/videos/gingerbread-mug.mp4", poster: "/videos/gingerbread-mug.jpg" },
+  { id: "santa-mug", label: "Sipped all season.", labelAr: "هتحتاجه ف جو باريس", src: "/videos/santa-mug.mp4", poster: "/videos/santa-mug.jpg" },
 ];
 
 /**
