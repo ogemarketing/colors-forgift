@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Heart, MessageCircle, Sparkles, Hand } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Heart, MessageCircle, Sparkles, Hand } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useLang, label } from "@/lib/i18n";
@@ -56,6 +56,12 @@ function ProductPage() {
   const [note, setNote] = useState("");
   const [qty, setQty] = useState(1);
   const [imageIndex, setImageIndex] = useState(0);
+  /* the photo swipe: how far the finger has pulled the strip, and whether a
+     drag is in flight, so the strip follows the finger and snaps on release */
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const galleryRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef<{ id: number; startX: number; dx: number } | null>(null);
   const season = useSeason();
   const ar = lang === "ar";
 
@@ -66,6 +72,11 @@ function ProductPage() {
 
   // Products added from the founder dashboard arrive after the first render,
   // so a direct link or refresh waits for them instead of showing "not found".
+  useEffect(() => {
+    const total = p?.images.length ?? 0;
+    if (total > 0 && imageIndex > total - 1) setImageIndex(0);
+  }, [p?.images.length, imageIndex]);
+
   useEffect(() => {
     if (!p) return;
     document.title = `${p.name} — Colors Handmade`;
@@ -83,7 +94,51 @@ function ProductPage() {
 
   const related = catalog.filter((x) => x.id !== p.id && x.cat === p.cat).slice(0, 3);
   const name = ar ? p.nameAr : p.name;
-  const mainImage = p.images[Math.min(imageIndex, Math.max(0, p.images.length - 1))];
+  const images = p.images;
+  const photoCount = images.length;
+  const photoIndex = Math.min(imageIndex, Math.max(0, photoCount - 1));
+
+  /** one photo further or back, held at the ends rather than wrapping round */
+  const step = (by: number) => {
+    if (photoCount < 2) return;
+    setImageIndex((current) => Math.min(photoCount - 1, Math.max(0, Math.min(current, photoCount - 1) + by)));
+  };
+
+  /* the photo strip follows the finger and snaps on release, so a visitor can
+     swipe through the photos on a phone as well as tap the arrows */
+  const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (photoCount < 2) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    dragRef.current = { id: event.pointerId, startX: event.clientX, dx: 0 };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* some browsers refuse capture on a touch pointer; the drag still works */
+    }
+    setDragging(true);
+    setDragX(0);
+  };
+  const moveDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d || d.id !== event.pointerId) return;
+    const raw = event.clientX - d.startX;
+    /* at the first and the last photo the strip pulls back instead of sliding
+       off into nothing, so the ends feel like ends */
+    const atEdge = (raw > 0 && photoIndex === 0) || (raw < 0 && photoIndex === photoCount - 1);
+    d.dx = atEdge ? raw * 0.32 : raw;
+    setDragX(d.dx);
+  };
+  const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d || d.id !== event.pointerId) return;
+    dragRef.current = null;
+    const width = galleryRef.current?.clientWidth ?? 1;
+    const threshold = Math.max(34, width * 0.14);
+    setDragging(false);
+    setDragX(0);
+    if (d.dx <= -threshold) step(1);
+    else if (d.dx >= threshold) step(-1);
+  };
   const goBack = () => {
     if (window.history.length > 1) window.history.back();
     else void navigate({ to: "/shop" });
@@ -98,25 +153,92 @@ function ProductPage() {
       <div className="grid gap-10 lg:grid-cols-2">
         <div>
           <div className={`relative aspect-square overflow-hidden rounded-[2rem] border-2 border-ink ${season.active ? "xmas-lineart xmas-lineart--fine p-4" : "bg-yellow/20"}`}>
-            {mainImage ? (
-              <img src={mainImage} alt={name} className={`h-full w-full object-cover ${season.active ? "rounded-[1.5rem]" : ""}`} />
+            {photoCount > 0 ? (
+              <div
+                ref={galleryRef}
+                className={`h-full w-full select-none overflow-hidden touch-pan-y ${season.active ? "rounded-[1.5rem]" : ""}`}
+                style={{ cursor: photoCount > 1 ? (dragging ? "grabbing" : "grab") : undefined }}
+                onPointerDown={startDrag}
+                onPointerMove={moveDrag}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowRight") {
+                    event.preventDefault();
+                    step(1);
+                  }
+                  if (event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    step(-1);
+                  }
+                }}
+                tabIndex={photoCount > 1 ? 0 : -1}
+                role="group"
+                aria-roledescription={ar ? "معرض صور" : "photo carousel"}
+                aria-label={name}
+              >
+                <div
+                  className="flex h-full w-full"
+                  style={{
+                    direction: "ltr",
+                    transform: `translate3d(calc(${-photoIndex * 100}% + ${dragX}px), 0, 0)`,
+                    transition: dragging ? "none" : "transform 340ms cubic-bezier(0.22, 0.61, 0.36, 1)",
+                  }}
+                >
+                  {images.map((image, index) => (
+                    <img
+                      key={`${image}-${index}`}
+                      src={image}
+                      alt={index === 0 ? name : `${name} — ${index + 1}`}
+                      draggable={false}
+                      aria-hidden={index !== photoIndex}
+                      className={`h-full w-full shrink-0 object-cover ${season.active ? "rounded-[1.5rem]" : ""}`}
+                    />
+                  ))}
+                </div>
+              </div>
             ) : (
               <div className="flex h-full items-center justify-center text-sm text-ink-soft">
                 {ar ? "الصورة قريبًا" : "Photo coming soon"}
               </div>
             )}
+            {photoCount > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => step(-1)}
+                  disabled={photoIndex === 0}
+                  aria-label={ar ? "الصورة السابقة" : "Previous photo"}
+                  className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink/15 bg-cream/85 text-ink shadow-sm backdrop-blur transition hover:bg-cream disabled:pointer-events-none disabled:opacity-0"
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => step(1)}
+                  disabled={photoIndex === photoCount - 1}
+                  aria-label={ar ? "الصورة التالية" : "Next photo"}
+                  className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink/15 bg-cream/85 text-ink shadow-sm backdrop-blur transition hover:bg-cream disabled:pointer-events-none disabled:opacity-0"
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+                <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink/70 px-2.5 py-1 text-[11px] font-bold text-cream">
+                  {photoIndex + 1} / {photoCount}
+                </span>
+              </>
+            )}
           </div>
-          {p.images.length > 1 && (
+          {photoCount > 1 && (
             <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={ar ? "صور المنتج" : "Product photos"}>
-              {p.images.map((image, index) => (
+              {images.map((image, index) => (
                 <Button
                   key={`${image}-${index}`}
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className={`h-16 w-16 overflow-hidden rounded-xl border-2 p-0 ${imageIndex === index ? "border-ink" : "border-ink/15"}`}
+                  className={`h-16 w-16 overflow-hidden rounded-xl border-2 p-0 ${photoIndex === index ? "border-ink" : "border-ink/15"}`}
                   aria-label={ar ? `عرض الصورة ${index + 1}` : `View product image ${index + 1}`}
-                  aria-pressed={imageIndex === index}
+                  aria-pressed={photoIndex === index}
                   onClick={() => setImageIndex(index)}
                 >
                   <img src={image} alt="" className="h-full w-full object-cover" />

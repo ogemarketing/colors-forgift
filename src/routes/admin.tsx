@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import type { Session } from "@supabase/supabase-js";
 import { ImagePlus } from "lucide-react";
-import { Instagram, Link2, Send, Trash2 } from "lucide-react";
+import { ArrowUp, Instagram, Link2, Send, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useLang, tagLabels, label } from "@/lib/i18n";
@@ -385,6 +385,60 @@ function Products() {
     }
   };
 
+  /** save a new photo order: the first photo is the one the cards and the
+      product page open on, so this is also how she picks the cover */
+  const savePhotoOrder = async (p: Product, images: string[], message: string) => {
+    if (photoSaving[p.id]) return;
+    setPhotoSaving((current) => ({ ...current, [p.id]: true }));
+    setStatus("");
+    try {
+      const { error } = await supabase.from("catalog_products").upsert({
+        product_id: p.id,
+        data: { ...raw(p), images },
+        updated_at: new Date().toISOString(),
+      });
+      if (error) throw new Error(error.message);
+      await refreshCloud();
+      setStatus(message);
+    } catch (e) {
+      setStatus(`${ar ? "ما اتحفظش" : "Not saved"}: ${(e as Error).message}`);
+    } finally {
+      setPhotoSaving((current) => ({ ...current, [p.id]: false }));
+    }
+  };
+
+  /** move a photo up the list, or straight to the front as the cover */
+  const movePhoto = (p: Product, index: number, to: number) => {
+    if (to < 0 || to >= p.images.length || to === index) return;
+    const images = raw(p).images.slice();
+    const [moved] = images.splice(index, 1);
+    if (!moved) return;
+    images.splice(to, 0, moved);
+    void savePhotoOrder(
+      p,
+      images,
+      to === 0
+        ? ar
+          ? `اتحفظ: الصورة بقت غلاف ${p.name}.`
+          : `Saved: that photo is now the cover of ${p.name}.`
+        : ar
+          ? `اتحفظ: ترتيب صور ${p.name}.`
+          : `Saved: photo order for ${p.name}.`,
+    );
+  };
+
+  /** take one photo off a product. The file stays in the bucket, so nothing is lost. */
+  const removePhoto = (p: Product, index: number) => {
+    if (photoSaving[p.id]) return;
+    if (!window.confirm(ar ? `تشيلي الصورة رقم ${index + 1} من ${p.name}؟` : `Remove photo ${index + 1} from ${p.name}?`)) return;
+    const images = raw(p).images.filter((_, i) => i !== index);
+    void savePhotoOrder(
+      p,
+      images,
+      ar ? `اتحفظ: اتحذفت صورة من ${p.name}.` : `Saved: photo removed from ${p.name}.`,
+    );
+  };
+
   const saveNames = async (p: Product) => {
     const n = names[p.id];
     if (!n) return;
@@ -608,16 +662,65 @@ function Products() {
                 {ar ? `إدارة الصور (${p.images.length})` : `Manage photos (${p.images.length})`}
               </summary>
               <div className="mt-2">
-                <div className="flex flex-wrap gap-2">
+                <ul className="space-y-2">
                   {p.images.map((image, index) => (
-                    <img
-                      key={`${image}-${index}`}
-                      src={image}
-                      alt=""
-                      className="h-14 w-14 rounded-lg border border-ink/10 object-cover"
-                    />
+                    <li key={`${image}-${index}`} className="flex items-center gap-3">
+                      <img
+                        src={image}
+                        alt=""
+                        className="h-14 w-14 shrink-0 rounded-lg border border-ink/10 object-cover"
+                      />
+                      <span className="min-w-0 flex-1 text-xs text-ink-soft">
+                        {index === 0
+                          ? ar
+                            ? "الغلاف (أول صورة)"
+                            : "Cover (first photo)"
+                          : ar
+                            ? `صورة ${index + 1}`
+                            : `Photo ${index + 1}`}
+                      </span>
+                      {index > 0 ? (
+                        <button
+                          type="button"
+                          className="rounded-full border-2 border-ink/20 px-3 py-1 text-xs font-bold disabled:opacity-40"
+                          disabled={photoSaving[p.id]}
+                          onClick={() => movePhoto(p, index, 0)}
+                        >
+                          {ar ? "غلاف" : "Cover"}
+                        </button>
+                      ) : null}
+                      {index > 0 ? (
+                        <button
+                          type="button"
+                          className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-ink/20 disabled:opacity-40"
+                          disabled={photoSaving[p.id]}
+                          aria-label={ar ? "قدّم الصورة" : "Move photo earlier"}
+                          onClick={() => movePhoto(p, index, index - 1)}
+                        >
+                          <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      ) : null}
+                      {p.images.length > 1 ? (
+                        <button
+                          type="button"
+                          className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-ink/20 text-orange disabled:opacity-40"
+                          disabled={photoSaving[p.id]}
+                          aria-label={ar ? `تشيلي الصورة ${index + 1}` : `Remove photo ${index + 1}`}
+                          onClick={() => removePhoto(p, index)}
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      ) : null}
+                    </li>
                   ))}
-                </div>
+                </ul>
+                {p.images.length === 1 ? (
+                  <p className="mt-2 text-xs text-ink-soft">
+                    {ar
+                      ? "لما تضيفي صورة تانية، الزوار يقدروا يقلبوا بينها وبين الأولى على صفحة المنتج."
+                      : "Add a second photo and visitors can swipe between them on the product page."}
+                  </p>
+                ) : null}
                 <input
                   ref={(element) => {
                     photoInputs.current[p.id] = element;
