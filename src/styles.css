@@ -585,22 +585,8 @@
   background: #fffdf8;
 }
 
-/* ---- snow dots on every button ---- */
-.season .xmas-btn::after,
-.season .xmas-btn--green::after,
-.season button.bg-lime::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background-image:
-    radial-gradient(circle, rgb(255 255 255 / 92%) 0 1.1px, transparent 1.7px),
-    radial-gradient(circle, rgb(255 255 255 / 62%) 0 1.5px, transparent 2.2px);
-  background-size: 19px 17px, 31px 27px;
-  background-position: 5px 6px, 14px 11px;
-  background-repeat: repeat;
-}
+/* the buttons carry no pattern of their own: she asked for the fixed white dots
+   to come off every one of them, so a button is its colour and its label only */
 .season button.bg-lime {
   position: relative;
   overflow: hidden;

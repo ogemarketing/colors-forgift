@@ -420,6 +420,25 @@ function Products() {
     setStatus(`Saved: ${p.name} is now ${price} EGP.`);
   };
 
+  /** the Christmas bow: she marks a piece here, and the bow shows on it for the season */
+  const saveXmas = async (p: Product) => {
+    const next = p.xmas !== true;
+    const { error } = await supabase
+      .from("catalog_products")
+      .upsert({ product_id: p.id, data: { ...raw(p), xmas: next }, updated_at: new Date().toISOString() });
+    if (error) return setStatus(`Not saved: ${error.message}`);
+    await refreshCloud();
+    setStatus(
+      next
+        ? ar
+          ? `اتحفظ: ${p.name} بقت قطعة كريسماس وهتاخد الفيونكة.`
+          : `Saved: ${p.name} is a Christmas piece and wears the bow.`
+        : ar
+          ? `اتحفظ: ${p.name} مابقتش قطعة كريسماس.`
+          : `Saved: ${p.name} is no longer a Christmas piece.`,
+    );
+  };
+
   const hide = async (p: Product) => {
     if (!window.confirm(`Hide "${p.name}" from the site?`)) return;
     const { error } = await supabase.from("catalog_products").upsert({
@@ -482,6 +501,9 @@ function Products() {
         personalizable: draft.personalizable,
         featured: draft.featured,
         isNew: draft.isNew,
+        /* the date it went up: anything added inside the Christmas window wears
+           the bow without her having to mark it */
+        addedAt: new Date().toISOString(),
       };
       const { error } = await supabase
         .from("catalog_products")
@@ -536,6 +558,23 @@ function Products() {
             </button>
             <button className={btn2} onClick={() => hide(p)}>
               Hide
+            </button>
+            <button
+              type="button"
+              onClick={() => saveXmas(p)}
+              aria-pressed={p.xmas === true}
+              title={ar ? "الفيونكة بتظهر على قطع الكريسماس بس" : "The bow shows on Christmas pieces only"}
+              className={`rounded-full border-2 px-4 py-2 text-sm font-bold ${
+                p.xmas === true ? "border-ink bg-ink text-cream" : "border-ink/20"
+              }`}
+            >
+              {p.xmas === true
+                ? ar
+                  ? "🎀 قطعة كريسماس"
+                  : "🎀 Christmas piece"
+                : ar
+                  ? "خليها قطعة كريسماس"
+                  : "Mark as Christmas"}
             </button>
             <div className="flex w-full flex-wrap items-center gap-2 pt-1">
               <input

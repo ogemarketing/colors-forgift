@@ -28,6 +28,13 @@ export type Product = {
   isNew?: boolean;
   /** ISO timestamp of when the piece was added, so the December bow rule can use it. */
   addedAt?: string;
+  /**
+   * Marked from the dashboard as a Christmas piece: it wears the bow for the
+   * whole season. Left unset, the bow follows the date the piece was added, so
+   * anything she puts up during the season gets it without being tagged. `false`
+   * keeps the bow off even for a piece added in the season.
+   */
+  xmas?: boolean;
   limited?: boolean;
   instagramUrl?: string;
 };

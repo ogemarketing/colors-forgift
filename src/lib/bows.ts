@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { asset } from "@/lib/asset";
 import type { Product } from "@/data/products";
 import { useCatalog } from "@/lib/store";
-import { isWithinSeason, monthDayOf, useSeason } from "@/lib/season";
+import { useSeason, type SeasonConfig } from "@/lib/season";
 
 /**
  * The velvet bow that marks a gift-wrapped piece.
@@ -21,36 +21,56 @@ export const BOW_STATES = [BOW_TIED, BOW_LOOSENED];
  */
 export const BOW_CARD = asset("/brand/bow-card.webp");
 
-/** The ten most recently added pieces carry the bow. */
-export const BOW_RECENT_COUNT = 10;
-
 function addedTime(p: Product): number | null {
   const t = p.addedAt ? Date.parse(p.addedAt) : NaN;
   return Number.isFinite(t) ? t : null;
 }
 
 /**
- * Which products carry the bow: the ten most recently added, plus anything added
- * later in the season, so a piece she adds for Christmas picks up the bow on its
- * own. Both halves read the product's own timestamp, the same one the catalogue
- * and the dashboard list carry, so nothing here is hand-picked.
+ * The real start and end of the season window around this moment. The season
+ * itself is decided on month and day alone, but "was this piece added during the
+ * season" needs a year: a piece from two Decembers ago must not count, and a
+ * piece added last week must.
  */
-export function bowProductIds(products: Product[], inSeason: (d: Date) => boolean): Set<string> {
-  const ranked = products.slice().sort((a, b) => {
-    const ta = addedTime(a);
-    const tb = addedTime(b);
-    if (ta === null && tb === null) return 0;
-    if (ta === null) return 1;
-    if (tb === null) return -1;
-    return tb - ta;
-  });
+export function seasonWindow(cfg: SeasonConfig, now: Date): { start: Date; end: Date } {
+  const y = now.getFullYear();
+  const start = new Date(y, cfg.startMonth - 1, cfg.startDay, 0, 0, 0, 0);
+  const end = new Date(y, cfg.endMonth - 1, cfg.endDay, 23, 59, 59, 999);
+  const wraps = cfg.startMonth * 100 + cfg.startDay > cfg.endMonth * 100 + cfg.endDay;
+  if (!wraps) return { start, end };
+  /* the window runs over New Year: in early January it began last year, and
+     from the start month onwards it will end next year */
+  if (now.getTime() <= end.getTime()) {
+    return { start: new Date(y - 1, cfg.startMonth - 1, cfg.startDay, 0, 0, 0, 0), end };
+  }
+  return { start, end: new Date(y + 1, cfg.endMonth - 1, cfg.endDay, 23, 59, 59, 999) };
+}
 
+/**
+ * Which products carry the bow: the Christmas pieces, and nothing else.
+ *
+ * Two ways a piece counts as one, so she never has to tag the same thing twice:
+ * - she marks it herself in the dashboard (`xmas: true`), and it wears the bow
+ *   for the whole season;
+ * - or she put it up during the season, so its own timestamp puts it in
+ *   (`addedAt` falls inside the window), and any piece she adds for Christmas
+ *   picks the bow up on its own.
+ *
+ * `xmas: false` is her explicit "not this one": the bow stays off even for a
+ * piece added in the season. Everything else is untouched, so the shop reads as
+ * it did before the season.
+ */
+export function bowProductIds(products: Product[], cfg: SeasonConfig, now = new Date()): Set<string> {
+  const { start, end } = seasonWindow(cfg, now);
   const ids = new Set<string>();
-  for (const p of ranked.slice(0, BOW_RECENT_COUNT)) ids.add(p.id);
-
   for (const p of products) {
+    if (p.xmas === true) {
+      ids.add(p.id);
+      continue;
+    }
+    if (p.xmas === false) continue;
     const t = addedTime(p);
-    if (t !== null && inSeason(new Date(t))) ids.add(p.id);
+    if (t !== null && t >= start.getTime() && t <= end.getTime()) ids.add(p.id);
   }
   return ids;
 }
@@ -59,10 +79,7 @@ export function useBowIds(): Set<string> {
   const { active, config } = useSeason();
   const products = useCatalog();
   return useMemo(
-    () =>
-      active
-        ? bowProductIds(products, (d) => isWithinSeason(config, monthDayOf(d)))
-        : new Set<string>(),
+    () => (active ? bowProductIds(products, config) : new Set<string>()),
     [active, config, products],
   );
 }
