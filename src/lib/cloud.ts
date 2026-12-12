@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Product } from "@/data/products";
 import { tagLabels } from "@/lib/i18n";
 import { updateSiteSettings } from "@/data/site";
-import { getStorefrontContactSettings } from "@/lib/instagram.functions";
+import { sanitizeContactSettings, type ContactSettings } from "@/lib/contact-settings";
 
 /**
  * Founder-managed content from the backend (products, categories, hero videos).
@@ -82,31 +82,78 @@ function emit() {
   window.dispatchEvent(new CustomEvent("colors:store", { detail: "cloud" }));
 }
 
+/**
+ * One read, on its own. A section that fails comes back empty and the rest of
+ * the storefront still loads: nothing here is allowed to take the others down
+ * with it, because a single failure used to blank every section at once.
+ */
+async function readRows<T>(
+  run: () => PromiseLike<{ data: T | null; error: { message: string } | null }>,
+  what: string,
+): Promise<T | null> {
+  try {
+    const { data, error } = await run();
+    if (error) {
+      console.error(`[cloud] ${what} failed: ${error.message}`);
+      return null;
+    }
+    return data;
+  } catch (e) {
+    console.error(`[cloud] ${what} failed: ${(e as Error).message}`);
+    return null;
+  }
+}
+
+/** the founder's contact details, read with the publishable key (see contact-settings.ts) */
+async function loadContactSettings(): Promise<ContactSettings> {
+  const row = await readRows<{ data: unknown }>(
+    () =>
+      supabase
+        .from("website_settings")
+        .select("data")
+        .eq("setting_key", "contact")
+        .maybeSingle(),
+    "contact settings",
+  );
+  return sanitizeContactSettings(row?.data);
+}
+
 export async function refreshCloud(): Promise<void> {
   const [p, c, h, s, contact] = await Promise.all([
-    supabase
-      .from("catalog_products")
-      .select("product_id, data, sort_order, is_archived, updated_at")
-      .order("sort_order"),
-    supabase
-      .from("product_categories")
-      .select("category_key, data, sort_order")
-      .order("sort_order"),
-    supabase.from("hero_videos").select("id, storage_path, data, sort_order").order("sort_order"),
-    supabase
-      .from("seasonal_campaigns")
-      .select("id, data, is_active")
-      .order("sort_order"),
-    getStorefrontContactSettings(),
+    readRows(
+      () =>
+        supabase
+          .from("catalog_products")
+          .select("product_id, data, sort_order, is_archived, updated_at")
+          .order("sort_order"),
+      "products",
+    ),
+    readRows(
+      () => supabase.from("product_categories").select("category_key, data, sort_order").order("sort_order"),
+      "categories",
+    ),
+    readRows(
+      () => supabase.from("hero_videos").select("id, storage_path, data, sort_order").order("sort_order"),
+      "hero videos",
+    ),
+    readRows(
+      () => supabase.from("seasonal_campaigns").select("id, data, is_active").order("sort_order"),
+      "season",
+    ),
+    loadContactSettings(),
   ]);
   // Sign every founder-uploaded file before mapping it into image/video URLs.
-  await signMedia([
-    ...(p.data ?? []).flatMap((r) => ((r.data as unknown as Product)?.images ?? []) as string[]),
-    ...(h.data ?? []).map((r) => r.storage_path),
-    ...((s.data ?? []).map((r) => (r.data as { imagePath?: string } | null)?.imagePath).filter((path): path is string => !!path)),
-  ]);
+  try {
+    await signMedia([
+      ...(p ?? []).flatMap((r) => ((r.data as unknown as Product)?.images ?? []) as string[]),
+      ...(h ?? []).map((r) => r.storage_path),
+      ...((s ?? []).map((r) => (r.data as { imagePath?: string } | null)?.imagePath).filter((path): path is string => !!path)),
+    ]);
+  } catch (e) {
+    console.error(`[cloud] signing media failed: ${(e as Error).message}`);
+  }
 
-  const products: ProductRow[] = (p.data ?? []).map((r) => {
+  const products: ProductRow[] = (p ?? []).map((r) => {
     const d = r.data as unknown as Product;
     return {
       id: r.product_id,
@@ -120,7 +167,7 @@ export async function refreshCloud(): Promise<void> {
       },
     };
   });
-  const cats: CatRow[] = (c.data ?? []).map((r) => {
+  const cats: CatRow[] = (c ?? []).map((r) => {
     const d = r.data as { en?: string; ar?: string };
     return {
       key: r.category_key,
@@ -129,7 +176,7 @@ export async function refreshCloud(): Promise<void> {
       sort: r.sort_order,
     };
   });
-  const heroes: HeroRow[] = (h.data ?? [])
+  const heroes: HeroRow[] = (h ?? [])
     .map((r) => ({
       id: r.id,
       path: r.storage_path,
@@ -141,7 +188,7 @@ export async function refreshCloud(): Promise<void> {
   const labels = tagLabels.category as unknown as Record<string, { en: string; ar: string }>;
   for (const k of cats) labels[k.key] = { en: k.en, ar: k.ar };
 
-  const campaigns: CampaignRow[] = (s.data ?? []).map((r) => ({
+  const campaigns: CampaignRow[] = (s ?? []).map((r) => ({
     id: r.id,
     data: (r.data ?? {}) as Record<string, unknown>,
     active: r.is_active,

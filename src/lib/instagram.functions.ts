@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { InstaPost } from "@/lib/instagram-cms";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { sanitizeContactSettings } from "@/lib/contact-settings";
 
 export type { InstaPost };
 
@@ -62,22 +63,6 @@ export const getStorefrontContactSettings = createServerFn({ method: "GET" }).ha
     .select("data")
     .eq("setting_key", "contact")
     .maybeSingle();
-  if (error || !data?.data || typeof data.data !== "object" || Array.isArray(data.data)) return {};
-  const source = data.data as Record<string, unknown>;
-  const allowed = ["whatsappNumber", "whatsappDisplay", "email", "instagram", "facebook", "tiktok"] as const;
-  const safe: Partial<Record<(typeof allowed)[number], string>> = {};
-  for (const key of allowed) {
-    const value = source[key];
-    if (typeof value !== "string" || value.length > 300) continue;
-    if (key === "whatsappNumber" && !/^\d{8,15}$/.test(value)) continue;
-    if (key === "instagram" || key === "facebook" || key === "tiktok") {
-      try {
-        if (!["https:"].includes(new URL(value).protocol)) continue;
-      } catch {
-        continue;
-      }
-    }
-    safe[key] = value;
-  }
-  return safe;
+  if (error) return {};
+  return sanitizeContactSettings(data?.data);
 });
