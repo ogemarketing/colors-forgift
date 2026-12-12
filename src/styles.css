@@ -905,6 +905,30 @@
   height: 100%;
 }
 
+/* every letter of the word is its own tap target: tapping one makes that letter
+   shake, jump up and settle back. The button carries no chrome of its own, so
+   the mark looks exactly as it did. */
+.wm-letter {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.wm-letter:focus {
+  outline: none;
+}
+
+/* the butterfly and the tagline are not letters: taps fall through them to the
+   letter underneath */
+.wm-butterfly,
+.wm-tagline {
+  pointer-events: none;
+}
+
 /* the entrance: her 4s clip's masked rise, inside the cylinder roll she described */
 .wm-cyl {
   position: absolute;
@@ -1013,6 +1037,13 @@
   max-width: clamp(160px, 23vw, 320px);
 }
 
+/* the word never steps away at any point of the scroll, so it sits above the
+   films and stays there while they grow and leave */
+.fs-word-wrap {
+  position: relative;
+  z-index: 30;
+}
+
 /* the site header's own links: a small, quick move when the pointer touches one,
    and a press feedback so a tap reads on touch too */
 .hdr-link {
@@ -1082,6 +1113,8 @@
      than the stage can show with the wordmark above it */
   --fs-full-w: min(94vw, 1240px, calc(74svh * 16 / 9));
   position: relative;
+  /* the waiting films tilt back into the page, as they did in her deck */
+  perspective: 1400px;
   width: var(--fs-full-w);
   height: calc(var(--fs-full-w) * 9 / 16);
 }

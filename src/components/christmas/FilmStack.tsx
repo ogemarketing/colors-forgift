@@ -27,22 +27,32 @@ import { FilmLightbox, type FilmOrigin } from "@/components/christmas/FilmLightb
  */
 
 /** the slice of a film's own progress that each part of its move takes */
-const GROW_END = 0.55;
-const LIFT_END = 0.78;
+const GROW_END = 0.5;
+const DIP_END = 0.66;
+const OUT_START = 0.66;
+const OUT_END = 0.9;
+/** the share of the screen width a film grows to at its peak: the second grows
+    bigger than the first, and the third bigger than both */
+const PEAK_VW = [1, 1.12, 1.25];
+/** how much of its peak a film gives back before it starts to leave */
+const DIP = 0.93;
+/** how much smaller it is again by the time it has gone */
+const EXIT_MUL = 0.84;
+/** how far it travels up as it leaves, in viewport heights */
+const OUT_VH = 40;
+/** where in its own slice it starts to fade out */
+const FADE_START = 0.82;
 /** the gap between the films while they wait under each other, in px */
 const GAP = 12;
 /** the biggest a waiting film gets: it shrinks further if three will not fit */
 const MAX_BASE = 0.62;
-/** how small a film has shrunk to when it leaves */
-const EXIT_SCALE = 0.66;
-/** how far it travels up as it leaves, in viewport heights */
-const LIFT_VH = 24;
-const OUT_VH = 36;
 
 const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** where v sits inside [a, b], held at 0 before it and 1 after it */
 const through = (v: number, a: number, b: number) => clamp01((v - a) / (b - a));
+/** eased, so the growth starts and finishes softly instead of snapping */
+const ease = (t: number) => t * t * (3 - 2 * t);
 
 export function FilmStack() {
   const { lang } = useLang();
@@ -101,51 +111,74 @@ export function FilmStack() {
       painted = p;
       const at = p * count;
 
-      /* the three films wait under each other, so they have to fit the stage:
-         the base size is whatever leaves room for all three plus the wordmark,
-         and never more than 62% of the full frame */
+      /* the three sit as her deck did: the one playing in front and full width,
+         the other two behind it, narrower, lifted and tilted back, so the film
+         that is waiting is visible right above the one playing. The base size is
+         whatever leaves room for that stack plus the wordmark. */
       const frameEl = frameRef.current;
       const pin = track.querySelector(".hf-pin") as HTMLElement | null;
+      const fullW = frameEl ? frameEl.offsetWidth : 1;
       const fullH = frameEl ? frameEl.offsetHeight : 1;
       const pinStyle = pin ? window.getComputedStyle(pin) : null;
       const stageH = pin ? pin.clientHeight - parseFloat(pinStyle?.paddingTop ?? "0") : vh;
       const wordH = wordRef.current?.offsetHeight ?? 0;
-      const room = stageH - wordH - 2 * GAP - 16;
-      const base = Math.min(MAX_BASE, Math.max(0.18, room / (3 * fullH)));
-      const slot = fullH * base + GAP;
+      const vw = window.innerWidth || 1;
+      /* how far each waiting film is lifted above the one in front */
+      const lean = Math.min(52, Math.max(28, vw * 0.034));
+      const room = stageH - wordH - 2 * lean - 20;
+      const base = Math.min(MAX_BASE, Math.max(0.2, room / fullH));
+
+      /* how wide the screen is, in card widths: the scale at which a film
+         covers the whole width of the phone */
+      const fill = vw / fullW;
 
       for (let i = 0; i < count; i += 1) {
         const card = cardRefs.current[i];
         if (!card) continue;
         /* this film's own progress: 0 as it comes in, 1 as it has gone; a film
-           that has not had its turn yet is still below, waiting */
+           that has not had its turn yet is still behind, waiting */
         const t = at - i;
-        const rank = t < 0 ? -t : 0;
+        const rank = t < 0 ? Math.min(2, -t) : 0;
         const grow = through(t, 0, GROW_END);
-        const lift = through(t, GROW_END, LIFT_END);
-        const out = through(t, LIFT_END, 1);
+        const dip = through(t, GROW_END, DIP_END);
+        const out = through(t, OUT_START, 1);
 
-        const scale = reduced
-          ? base
-          : mix(base, 1, grow) * mix(1, 1.04, lift) * mix(1, EXIT_SCALE, out);
-        const y = reduced || t < 0 ? 0 : -(mix(0, LIFT_VH, lift) + mix(0, OUT_VH, out));
-        /* at rest the three sit as one centred group; the group slides up by one
-           slot as the first film's turn begins, so every film after it is simply
-           waiting directly under the one before */
-        const shift = -slot * (1 - clamp01(at));
-        const yPx = rank * slot + shift;
-        const opacity = t >= 1 ? 0 : 1 - through(t, 0.88, 1);
+        /* it grows a lot with the scroll, bigger for each film after the first,
+           gives a little of that back, and then goes up and out */
+        const peak = fill * (PEAK_VW[Math.min(PEAK_VW.length - 1, i)] ?? 1);
+        const scale =
+          reduced || t <= 0
+            ? base * (1 - 0.011 * rank)
+            : mix(base, peak, ease(grow)) *
+              mix(1, DIP, dip) *
+              mix(1, EXIT_MUL, through(t, OUT_END, 1));
+        const y = reduced || t <= 0 ? 0 : -mix(0, OUT_VH, out);
+        /* a waiting film is narrower and sits up behind the one playing */
+        const yPx = -(rank * lean);
+        const rotX = rank * 4;
+        const width = fullW * (1 - 0.066 * rank);
+        const opacity = t >= 1 ? 0 : 1 - through(t, FADE_START, 1);
 
+        card.style.width = `${width.toFixed(1)}px`;
         card.style.transform =
-          `translate(-50%, -50%) translateY(calc(${y.toFixed(3)}vh + ${yPx.toFixed(1)}px)) scale(${scale.toFixed(4)})`;
+          `translate(-50%, -50%) translateY(calc(${y.toFixed(3)}vh + ${yPx.toFixed(1)}px)) ` +
+          `scale(${scale.toFixed(4)}) rotateX(${rotX.toFixed(2)}deg)`;
         card.style.opacity = opacity.toFixed(3);
         card.style.visibility = opacity < 0.01 ? "hidden" : "visible";
-        card.style.zIndex = String(100 - Math.round(Math.min(2, Math.abs(t)) * 45));
+        /* the film that is playing sits in front; the ones waiting behind it
+           stay behind, so the next one comes out from under the one leaving */
+        card.style.zIndex = String(
+          t < 0 ? 10 - Math.round(rank * 2) : 20 - Math.round(6 * Math.min(1, t)),
+        );
         card.style.pointerEvents = t >= 0 && t < 0.9 ? "auto" : "none";
 
         /* the words keep the size they have: only the card around them scales */
         const label = labelRefs.current[i];
-        if (label) label.style.transform = `scale(${(1 / scale).toFixed(4)})`;
+        if (label) {
+          label.style.transform = `scale(${(1 / scale).toFixed(4)})`;
+          /* the deck dimmed the words on the films waiting behind */
+          label.style.opacity = rank > 0 ? (1 - 0.45 * rank).toFixed(2) : "1";
+        }
 
         /* a film runs while it is on the stage, waiting ones included */
         const video = card.querySelector("video");
@@ -162,9 +195,6 @@ export function FilmStack() {
         }
       }
 
-      /* the wordmark steps back as the first film takes the stage */
-      const word = wordRef.current;
-      if (word) word.style.opacity = (1 - through(at, 0, 0.35)).toFixed(3);
     };
 
     const onScroll = () => {
