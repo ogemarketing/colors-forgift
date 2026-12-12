@@ -253,7 +253,7 @@ export function FilmStack() {
               role={rank === "front" ? "button" : undefined}
               tabIndex={rank === "front" ? 0 : undefined}
               aria-label={
-                rank === "front"
+                rank === "front" && label
                   ? lang === "ar"
                     ? `افتح الفيلم: ${label}`
                     : `Open the film: ${label}`

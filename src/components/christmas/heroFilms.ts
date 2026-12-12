@@ -51,6 +51,10 @@ export const HERO_FILMS: HeroFilm[] = [
   { id: "bow-mug", label: "Tied with a bow.", labelAr: "بفيونكة حب", src: "/videos/bow-mug.mp4", poster: "/videos/bow-mug.jpg" },
   { id: "gingerbread-mug", label: "Unwrapped by hand.", labelAr: "لصاحب واحشني", src: "/videos/gingerbread-mug.mp4", poster: "/videos/gingerbread-mug.jpg", trim: 0.0611 },
   { id: "santa-mug", label: "Sipped all season.", labelAr: "هتحتاجه ف جو باريس", src: "/videos/santa-mug.mp4", poster: "/videos/santa-mug.jpg" },
+  /* her blanket film: the shot she sent with a still of the same knit held on
+     the end of it. The label is empty until she sends the wording; the card
+     shows the film with no words until then. */
+  { id: "blanket", label: "", labelAr: "", src: "/videos/blanket.mp4", poster: "/videos/blanket.jpg" },
 ];
 
 /**
