@@ -1268,8 +1268,10 @@
 }
 
 @media (max-width: 639px) {
+  /* she wanted the mark bigger on her phone: it takes most of the width now,
+     and the tagline and the deck still fit under it on one screen */
   .fs-word {
-    width: min(52vw, 190px);
+    width: min(68vw, 258px);
   }
 }
 

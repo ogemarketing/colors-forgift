@@ -17,7 +17,7 @@ import { WORD_PIECES, WORD_PIECES_ORANGE, WORD_ASPECT } from "@/components/chris
  * - the word still travels in from the left as a rolling cylinder, so each
  *   letter turns in around its own vertical axis while it rises.
  *
- * Plays once per browser session.
+ * Plays on every load of the page.
  *
  * Each letter is also its own tap target: tap it and that letter shakes, jumps
  * up and settles back where it was. Nothing else about the word moves.
@@ -35,8 +35,6 @@ const DELAY_MS: Record<string, number> = {
 
 /** the last piece starts at 2500ms and its rise runs 540ms */
 const REVEAL_END_MS = 3300;
-
-const SEEN_KEY = "colors-wordmark-revealed";
 
 /** the pieces that are letters, and so can be tapped */
 const LETTERS = new Set(["c", "o1", "l", "o2", "r", "s"]);
@@ -75,23 +73,18 @@ export function HeroWord({ className = "" }: { className?: string }) {
   const season = useSeason();
   const pieces = season.active ? WORD_PIECES : WORD_PIECES_ORANGE;
 
+  /* It used to play once per browser session and then stay quiet, which is why
+     the word sat still for her on every visit after the first: the tab she
+     reopens had already been marked. It plays on every load now. The only thing
+     that still turns it off is the visitor's own reduced-motion setting, and
+     then the word is simply there, complete. */
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    try {
-      if (window.sessionStorage.getItem(SEEN_KEY) === "1") return;
-    } catch {
-      /* private mode: just play it */
-    }
     setPhase("ready");
     let raf2 = 0;
     const raf1 = window.requestAnimationFrame(() => {
       raf2 = window.requestAnimationFrame(() => {
         setPhase("go");
-        try {
-          window.sessionStorage.setItem(SEEN_KEY, "1");
-        } catch {
-          /* ignore */
-        }
         document.documentElement.setAttribute("data-wm-reveal", "1");
         window.setTimeout(() => {
           document.documentElement.removeAttribute("data-wm-reveal");
