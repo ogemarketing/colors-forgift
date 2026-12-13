@@ -912,11 +912,11 @@
   outline: none;
 }
 
-/* the butterfly and the tagline are not letters: taps fall through them to the
-   letter underneath */
+/* the butterfly and the slogan are tap targets of their own now: a tap on
+   either sends it off the same way a letter goes */
 .wm-butterfly,
 .wm-tagline {
-  pointer-events: none;
+  cursor: pointer;
 }
 
 /* the entrance: her 4s clip's masked rise, inside the cylinder roll she described */
