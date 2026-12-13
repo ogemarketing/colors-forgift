@@ -882,7 +882,11 @@
 
 .wm-piece {
   position: absolute;
+  /* each piece turns and grows about a point low in its own box, so a bounce
+     reads as the letter tipping rather than spinning on a pin */
+  transform-origin: 50% 62%;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .wm-piece img {
@@ -933,50 +937,11 @@
   height: 100%;
 }
 
-.wm.is-soft .wm-cyl {
-  filter: blur(3px);
-  transform: perspective(700px) translateX(-58%) rotateY(-78deg);
-}
-
-.wm.is-soft .wm-mask img {
-  transform: translateY(100%);
-}
-
-.wm.is-go .wm-cyl {
-  animation: wm-cyl-roll 620ms cubic-bezier(0.22, 0.7, 0.28, 1) var(--wm-delay, 0ms) both;
-}
-
-.wm.is-go .wm-mask img {
-  animation: wm-rise 540ms cubic-bezier(0.16, 0.84, 0.28, 1) var(--wm-delay, 0ms) both;
-}
-
-@keyframes wm-cyl-roll {
-  0% {
-    filter: blur(3px);
-    transform: perspective(700px) translateX(-58%) rotateY(-78deg);
-  }
-  62% {
-    filter: blur(0);
-  }
-  66% {
-    transform: perspective(700px) translateX(7%) rotateY(7deg);
-  }
-  86% {
-    transform: perspective(700px) translateX(-2%) rotateY(-2deg);
-  }
-  100% {
-    filter: blur(0);
-    transform: perspective(700px) translateX(0) rotateY(0);
-  }
-}
-
-@keyframes wm-rise {
-  0% {
-    transform: translateY(100%);
-  }
-  100% {
-    transform: translateY(0);
-  }
+/* Held back until its own flight starts: HeroWord starts one animation per
+   piece, and an animation takes over from this opacity the moment it runs, so
+   there is no flash of the finished word before the entrance begins. */
+.wm.is-soft .wm-piece {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
